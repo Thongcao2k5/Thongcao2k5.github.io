@@ -121,7 +121,11 @@ export function App() {
     setActiveSection(section);
   }, []);
 
-  const scrollHub = useScrollProgressController(handleScrollSectionChange);
+  const scrollHub = useScrollProgressController(
+    handleScrollSectionChange,
+    pageRef,
+    env.isMobileViewport
+  );
 
   const handleLocaleChange = useCallback(
     (next: Locale) => {
@@ -201,14 +205,19 @@ export function App() {
 
     const html = document.documentElement;
     const body = document.body;
+    const shell = pageRef.current;
     const prevHtmlOverflow = html.style.overflow;
     const prevBodyOverflow = body.style.overflow;
     const prevBodyPadding = body.style.paddingRight;
+    const prevShellOverflowY = shell?.style.overflowY ?? '';
     const scrollbarW = window.innerWidth - html.clientWidth;
 
     html.style.overflow = 'hidden';
     body.style.overflow = 'hidden';
-    if (scrollbarW > 0) {
+    if (shell && env.isMobileViewport) {
+      shell.style.overflowY = 'hidden';
+    }
+    if (scrollbarW > 0 && !env.isMobileViewport) {
       body.style.paddingRight = `${scrollbarW}px`;
     }
 
@@ -216,8 +225,11 @@ export function App() {
       html.style.overflow = prevHtmlOverflow;
       body.style.overflow = prevBodyOverflow;
       body.style.paddingRight = prevBodyPadding;
+      if (shell && env.isMobileViewport) {
+        shell.style.overflowY = prevShellOverflowY;
+      }
     };
-  }, [isDrawerOpen, isCvModalOpen, pendingExternal]);
+  }, [isDrawerOpen, isCvModalOpen, pendingExternal, env.isMobileViewport]);
 
   // GSAP ScrollTrigger Parallax & Section Reveal (GPU-composited only, no blur filters)
   useEffect(() => {
@@ -244,6 +256,8 @@ export function App() {
 
       const triggerStart = env.isMobileViewport ? 'top 96%' : 'top 88%';
       const headStart = env.isMobileViewport ? 'top 95%' : 'top 87%';
+      const scrollContainer =
+        env.isMobileViewport && pageRef.current ? pageRef.current : undefined;
 
       heads.forEach((head) => {
         const kicker = head.querySelector('.scroll-kicker');
@@ -253,6 +267,7 @@ export function App() {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: head,
+            scroller: scrollContainer,
             start: headStart,
             once: true,
           },
@@ -303,6 +318,7 @@ export function App() {
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: sharedTrigger ?? item,
+              scroller: scrollContainer,
               start: triggerStart,
               once: true,
               onEnter: () => item.classList.add('is-revealed'),
@@ -362,6 +378,7 @@ export function App() {
             ease: 'power3.out',
             scrollTrigger: {
               trigger: '#contact',
+              scroller: scrollContainer,
               start: env.isMobileViewport ? 'top 97%' : 'top 92%',
               once: true,
             },
@@ -439,6 +456,28 @@ export function App() {
         navLockUntilRef.current = Date.now() + 680;
         setActiveSection(id);
       }
+
+      // Mobile App-Shell uses .page-shell as the dedicated scroll container (immune to Chrome iOS omnibox bugs)
+      if (env.isMobileViewport && pageRef.current) {
+        const scroller = pageRef.current;
+        const behavior: ScrollBehavior = env.effectiveReducedMotion
+          ? 'auto'
+          : 'smooth';
+        if (id === 'top') {
+          scroller.scrollTo({ top: 0, behavior });
+          return;
+        }
+        const target = document.getElementById(id);
+        if (!target) return;
+        const targetTop =
+          target.getBoundingClientRect().top -
+          scroller.getBoundingClientRect().top +
+          scroller.scrollTop -
+          12;
+        scroller.scrollTo({ top: Math.max(0, targetTop), behavior });
+        return;
+      }
+
       if (id === 'top') {
         if (lenisRef.current) {
           lenisRef.current.scrollTo(0, { immediate: env.effectiveReducedMotion });
@@ -463,7 +502,7 @@ export function App() {
         });
       }
     },
-    [env.effectiveReducedMotion]
+    [env.effectiveReducedMotion, env.isMobileViewport]
   );
 
   const handleScrollTop = useCallback(() => {

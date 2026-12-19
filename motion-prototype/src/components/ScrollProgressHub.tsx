@@ -128,7 +128,9 @@ function buildUnevenJaggedPath(
 }
 
 export function useScrollProgressController(
-  onActiveSectionChange?: (section: SectionId) => void
+  onActiveSectionChange?: (section: SectionId) => void,
+  scrollerRef?: React.RefObject<HTMLElement | null>,
+  useInternalScroll = false
 ) {
   const fillRef = useRef<HTMLDivElement>(null);
   const cometRef = useRef<HTMLDivElement>(null);
@@ -176,18 +178,38 @@ export function useScrollProgressController(
 
   useEffect(() => {
     let rafId = 0;
+    const scroller = useInternalScroll ? scrollerRef?.current ?? null : null;
+
+    const getMetrics = () => {
+      if (scroller) {
+        return {
+          scrollY: scroller.scrollTop,
+          maxScroll: Math.max(1, scroller.scrollHeight - scroller.clientHeight),
+          containerTop: scroller.getBoundingClientRect().top,
+        };
+      }
+      return {
+        scrollY: window.scrollY,
+        maxScroll: Math.max(
+          1,
+          document.documentElement.scrollHeight - window.innerHeight
+        ),
+        containerTop: 0,
+      };
+    };
 
     const computeMilestones = () => {
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
+      const { scrollY, maxScroll, containerTop } = getMetrics();
       const ids: SectionId[] = ['top', 'about', 'works', 'contact'];
       const next: Milestone[] = ids.map((id, idx) => {
         if (idx === 0) return { id, ratio: 0 };
         const el = document.getElementById(id);
         if (!el) return { id, ratio: idx / (ids.length - 1) };
-        const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 96);
+        const offset = scroller ? 24 : 96;
+        const top = Math.max(
+          0,
+          el.getBoundingClientRect().top - containerTop + scrollY - offset
+        );
         return {
           id,
           ratio: Math.min(0.975, Math.max(0.08, top / maxScroll)),
@@ -199,11 +221,7 @@ export function useScrollProgressController(
 
     const syncFrame = () => {
       rafId = 0;
-      const scrollY = window.scrollY;
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
+      const { scrollY, maxScroll } = getMetrics();
       const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
 
       // 1. Update Header Rail Fill (GPU scaleX)
@@ -304,16 +322,17 @@ export function useScrollProgressController(
       scheduleSync();
     }, 600);
 
-    window.addEventListener('scroll', scheduleSync, { passive: true });
+    const scrollTarget: EventTarget = scroller ?? window;
+    scrollTarget.addEventListener('scroll', scheduleSync, { passive: true });
     window.addEventListener('resize', handleResize, { passive: true });
 
     return () => {
       window.clearTimeout(lateTimer);
-      window.removeEventListener('scroll', scheduleSync);
+      scrollTarget.removeEventListener('scroll', scheduleSync);
       window.removeEventListener('resize', handleResize);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [onActiveSectionChange]);
+  }, [onActiveSectionChange, scrollerRef, useInternalScroll]);
 
   return {
     fillRef,
