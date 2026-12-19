@@ -17,27 +17,21 @@
   --grid-line: rgba(255, 255, 255, 0.055);
   --glow-a: rgba(34, 211, 238, 0.14);
   --glow-b: rgba(52, 211, 153, 0.05);
-  --stage-bg: radial-gradient(
-    circle at 50% 45%,
-    rgba(34, 211, 238, 0.11) 0%,
-    rgba(15, 20, 38, 0.94) 68%
-  );
-  --panel-bg: linear-gradient(
-    180deg,
-    rgba(22, 29, 54, 0.72),
-    rgba(15, 20, 38, 0.94)
-  );
+  --stage-bg: radial-gradient(circle at 50% 45%,
+      rgba(34, 211, 238, 0.11) 0%,
+      rgba(15, 20, 38, 0.94) 68%);
+  --panel-bg: linear-gradient(180deg,
+      rgba(22, 29, 54, 0.72),
+      rgba(15, 20, 38, 0.94));
   --backdrop-scrim: rgba(4, 6, 14, 0.76);
   --scanline-peak: rgba(243, 245, 248, 0.65);
   --control-bg: rgba(255, 255, 255, 0.04);
   --card-shadow: none;
   --header-shadow: none;
-  --sweep-bg: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.36) 50%,
-    transparent 100%
-  );
+  --sweep-bg: linear-gradient(90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.36) 50%,
+      transparent 100%);
   --chip-accent-bg: rgba(34, 211, 238, 0.09);
   --chip-accent-border: rgba(34, 211, 238, 0.35);
 
@@ -68,11 +62,9 @@
   --grid-line: rgba(15, 23, 42, 0.07);
   --glow-a: rgba(3, 105, 161, 0.1);
   --glow-b: rgba(4, 120, 87, 0.06);
-  --stage-bg: radial-gradient(
-    circle at 50% 45%,
-    rgba(3, 105, 161, 0.08) 0%,
-    #ffffff 70%
-  );
+  --stage-bg: radial-gradient(circle at 50% 45%,
+      rgba(3, 105, 161, 0.08) 0%,
+      #ffffff 70%);
   --panel-bg: #ffffff;
   --backdrop-scrim: rgba(15, 23, 42, 0.45);
   --scanline-peak: rgba(3, 105, 161, 0.65);
@@ -80,12 +72,10 @@
   --card-shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.12),
     0 2px 6px -1px rgba(15, 23, 42, 0.06);
   --header-shadow: 0 4px 18px -6px rgba(15, 23, 42, 0.07);
-  --sweep-bg: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(3, 105, 161, 0.28) 50%,
-    transparent 100%
-  );
+  --sweep-bg: linear-gradient(90deg,
+      transparent 0%,
+      rgba(3, 105, 161, 0.28) 50%,
+      transparent 100%);
   --chip-accent-bg: rgba(3, 105, 161, 0.1);
   --chip-accent-border: rgba(3, 105, 161, 0.32);
 }
@@ -173,12 +163,10 @@ a:focus-visible {
   width: 620px;
   height: 620px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    var(--glow-a) 0%,
-    var(--glow-b) 45%,
-    transparent 72%
-  );
+  background: radial-gradient(circle,
+      var(--glow-a) 0%,
+      var(--glow-b) 45%,
+      transparent 72%);
   filter: blur(28px);
 }
 
@@ -205,12 +193,10 @@ a:focus-visible {
   height: 2px;
   transform-origin: left center;
   transform: scaleX(0);
-  background: linear-gradient(
-    90deg,
-    var(--accent-cyan) 0%,
-    var(--accent-emerald) 55%,
-    var(--accent-violet) 100%
-  );
+  background: linear-gradient(90deg,
+      var(--accent-cyan) 0%,
+      var(--accent-emerald) 55%,
+      var(--accent-violet) 100%);
   box-shadow: 0 0 12px rgba(34, 211, 238, 0.55);
   pointer-events: none;
 }
@@ -391,12 +377,15 @@ a:focus-visible {
 .celestial-star--1 {
   animation: celestialTwinkle 2.8s ease-in-out infinite 0.1s;
 }
+
 .celestial-star--2 {
   animation: celestialTwinkle 3.4s ease-in-out infinite 0.8s;
 }
+
 .celestial-star--3 {
   animation: celestialTwinkle 2.5s ease-in-out infinite 1.4s;
 }
+
 .celestial-star--4 {
   animation: celestialTwinkle 3.1s ease-in-out infinite 0.4s;
 }
@@ -405,6 +394,7 @@ a:focus-visible {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -414,17 +404,20 @@ a:focus-visible {
   from {
     transform: translateX(-1.5px);
   }
+
   to {
     transform: translateX(2px);
   }
 }
 
 @keyframes celestialTwinkle {
+
   0%,
   100% {
     opacity: 0.95;
     transform: scale(1);
   }
+
   50% {
     opacity: 0.35;
     transform: scale(0.65);
@@ -539,11 +532,9 @@ a:focus-visible {
   padding: 36px 28px;
   border-radius: 22px;
   border: 1px solid var(--border-strong);
-  background: radial-gradient(
-    circle at 50% 45%,
-    rgba(245, 158, 11, 0.08) 0%,
-    rgba(16, 19, 26, 0.96) 70%
-  );
+  background: radial-gradient(circle at 50% 45%,
+      rgba(245, 158, 11, 0.08) 0%,
+      rgba(16, 19, 26, 0.96) 70%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -768,6 +759,7 @@ a:focus-visible {
   from {
     transform: translate(-50%, -50%) rotate(0deg);
   }
+
   to {
     transform: translate(-50%, -50%) rotate(360deg);
   }
@@ -777,6 +769,7 @@ a:focus-visible {
   from {
     transform: translate(-50%, -50%) rotate(360deg);
   }
+
   to {
     transform: translate(-50%, -50%) rotate(0deg);
   }
@@ -897,9 +890,9 @@ a:focus-visible {
 .tech-orbit-node {
   position: relative;
   pointer-events: auto;
-  width: 54px;
-  height: 54px;
-  border-radius: 15px;
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   box-shadow: var(--card-shadow);
@@ -911,9 +904,9 @@ a:focus-visible {
 }
 
 .tech-orbit-node--outer {
-  width: 50px;
-  height: 50px;
-  border-radius: 14px;
+  width: 47px;
+  height: 47px;
+  border-radius: 13px;
 }
 
 .tech-orbit-node:hover,
@@ -1047,7 +1040,7 @@ a:focus-visible {
     box-shadow 360ms ease;
 }
 
-.is-revealed > .project-card,
+.is-revealed>.project-card,
 .telemetry-panel.is-revealed {
   border-color: var(--chip-accent-border);
   box-shadow: var(--card-shadow), inset 0 1px 0 var(--chip-accent-border);
@@ -1060,13 +1053,11 @@ a:focus-visible {
   pointer-events: none;
   z-index: 3;
   opacity: 0;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(34, 211, 238, 0.14) 55%,
-    rgba(52, 211, 153, 0.26) 96%,
-    var(--scanline-peak) 100%
-  );
+  background: linear-gradient(180deg,
+      transparent 0%,
+      rgba(34, 211, 238, 0.14) 55%,
+      rgba(52, 211, 153, 0.26) 96%,
+      var(--scanline-peak) 100%);
   transform: translateY(-100%);
 }
 
@@ -1079,12 +1070,15 @@ a:focus-visible {
     opacity: 0;
     transform: translateY(-100%);
   }
+
   20% {
     opacity: 0.95;
   }
+
   85% {
     opacity: 0.5;
   }
+
   100% {
     opacity: 0;
     transform: translateY(340%);
@@ -1435,7 +1429,7 @@ a:focus-visible {
   pointer-events: none;
 }
 
-.lightbox-toolbar > * {
+.lightbox-toolbar>* {
   pointer-events: auto;
 }
 
@@ -1603,21 +1597,21 @@ a:focus-visible {
   }
 
   .tech-orbit-node {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
   }
 
   .tech-orbit-node--outer {
-    width: 39px;
-    height: 39px;
-    border-radius: 11px;
+    width: 37px;
+    height: 37px;
+    border-radius: 10px;
   }
 
   .tech-orbit-node svg,
   .tech-orbit-node img {
-    width: 20px;
-    height: 20px;
+    width: 19px;
+    height: 19px;
   }
 
   .tech-stage__hint {
@@ -1733,6 +1727,7 @@ a:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
