@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import {
   ArrowDown,
+  ArrowUp,
   ArrowUpRight,
   Award,
   Check,
@@ -11,6 +12,7 @@ import {
   FileText,
   GraduationCap,
   Mail,
+  MapPin,
   Phone,
 } from 'lucide-react';
 import { AnimatedHeadline } from './components/AnimatedHeadline';
@@ -739,72 +741,201 @@ export function App() {
           />
         </section>
 
-        {/* 04. CONTACT */}
-        <footer id="contact" className="contact-strip">
-          <div className="scroll-head">
-            <span className="section-kicker scroll-kicker">
-              {UI_COPY.contact.kicker[locale]}
-            </span>
-            <h2 className="section-title scroll-title" style={{ fontSize: '1.65rem' }}>
-              {OWNER_PROFILE.fullName} · {OWNER_PROFILE.role}
-            </h2>
-            <p
-              className="scroll-note"
-              style={{
-                margin: '8px 0 0',
-                fontSize: '14px',
-                color: 'var(--text-secondary)',
-              }}
-            >
-              {UI_COPY.contact.subtitle[locale]}
-            </p>
+        {/* 04. CONTACT & FOOTER */}
+        <footer id="contact" className="site-footer">
+          <div className="footer-cta-card">
+            <div className="footer-cta-card__accent" aria-hidden="true" />
+            <div className="footer-cta-card__left scroll-head">
+              <div className="footer-cta-card__kicker-row">
+                <span className="section-kicker scroll-kicker">
+                  {UI_COPY.contact.kicker[locale]}
+                </span>
+                <span className="mono-chip mono-chip--accent">
+                  <span className="brand-dot" />
+                  {UI_COPY.hero.badgeStatus[locale]}
+                </span>
+              </div>
+
+              <h2 className="footer-cta-card__title scroll-title">
+                {UI_COPY.contact.headline[locale]}
+              </h2>
+              <p className="footer-cta-card__subtitle scroll-note">
+                {UI_COPY.contact.subtitle[locale]}
+              </p>
+            </div>
+
+            <div className="contact-links footer-cta-card__actions">
+              <a
+                href={`mailto:${OWNER_PROFILE.email}`}
+                className="cta-primary"
+              >
+                <Mail size={15} />
+                <span>{UI_COPY.contact.sendEmail[locale]}</span>
+              </a>
+              <button
+                type="button"
+                className="cta-secondary"
+                onClick={handleCopyEmail}
+              >
+                {copiedEmail ? <Check size={15} /> : <Copy size={15} />}
+                <span>
+                  {copiedEmail
+                    ? UI_COPY.hero.copiedEmail[locale]
+                    : UI_COPY.hero.copyEmail[locale]}
+                </span>
+              </button>
+              <button
+                type="button"
+                className="cta-secondary"
+                onClick={handleOpenCv}
+              >
+                <FileText size={15} />
+                <span>{UI_COPY.hero.viewCv[locale]}</span>
+              </button>
+            </div>
           </div>
 
-          <div className="contact-links">
-            <a href={`mailto:${OWNER_PROFILE.email}`} className="cta-secondary">
-              <Mail size={15} />
-              <span>{OWNER_PROFILE.email}</span>
-            </a>
-            <a href={`tel:${OWNER_PROFILE.phone}`} className="cta-secondary">
-              <Phone size={15} />
-              <span>{OWNER_PROFILE.phone}</span>
-            </a>
-            <a
-              href={OWNER_PROFILE.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="cta-secondary"
-              onClick={(e) => {
-                e.preventDefault();
-                requestExternalUrl(
-                  OWNER_PROFILE.githubUrl,
-                  'GitHub · Thongcao2k5'
-                );
-              }}
-            >
-              <GithubMark size={15} />
-              <span>Thongcao2k5</span>
-            </a>
-            <button
-              type="button"
-              className="cta-secondary"
-              onClick={handleLinkedInAction}
-            >
-              <LinkedInMark size={15} />
-              <span>
-                {linkedinNotice
-                  ? UI_COPY.hero.linkedinPending[locale]
-                  : UI_COPY.hero.linkedin}
+          <div className="footer-grid">
+            <div className="footer-col footer-col--brand">
+              <a
+                href="#top"
+                className="brand-mark"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleScrollTop();
+                }}
+              >
+                <span className="brand-dot" />
+                <span>{OWNER_PROFILE.fullName}</span>
+              </a>
+              <p className="footer-brand-desc">
+                {OWNER_PROFILE.role} · {OWNER_PROFILE.education.schoolName[locale]}
+              </p>
+              <div className="footer-meta-line">
+                <MapPin size={13} />
+                <span>{UI_COPY.contact.timezone[locale]}</span>
+              </div>
+            </div>
+
+            <div className="footer-col">
+              <div className="footer-col__heading">
+                {UI_COPY.contact.navHeading[locale]}
+              </div>
+              <ul className="footer-list">
+                <li>
+                  <button
+                    type="button"
+                    className="footer-link"
+                    onClick={handleScrollTop}
+                  >
+                    {UI_COPY.contact.homeLink[locale]}
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className="footer-link"
+                    onClick={() => scrollToSection('about')}
+                  >
+                    {UI_COPY.nav.about[locale]}
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className="footer-link"
+                    onClick={() => scrollToSection('works')}
+                  >
+                    {UI_COPY.nav.works[locale]}
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className="footer-link"
+                    onClick={handleOpenCv}
+                  >
+                    {UI_COPY.hero.viewCv[locale]}
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div className="footer-col">
+              <div className="footer-col__heading">
+                {UI_COPY.contact.connectHeading[locale]}
+              </div>
+              <ul className="footer-list">
+                <li>
+                  <a
+                    href={`mailto:${OWNER_PROFILE.email}`}
+                    className="footer-link"
+                  >
+                    <Mail size={14} />
+                    <span>{OWNER_PROFILE.email}</span>
+                  </a>
+                </li>
+                <li>
+                  <a href={`tel:${OWNER_PROFILE.phone}`} className="footer-link">
+                    <Phone size={14} />
+                    <span>{OWNER_PROFILE.phone}</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={OWNER_PROFILE.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="footer-link"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      requestExternalUrl(
+                        OWNER_PROFILE.githubUrl,
+                        'GitHub · Thongcao2k5'
+                      );
+                    }}
+                  >
+                    <GithubMark size={14} />
+                    <span>github.com/Thongcao2k5</span>
+                    <ArrowUpRight size={13} />
+                  </a>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className="footer-link"
+                    onClick={handleLinkedInAction}
+                  >
+                    <LinkedInMark size={14} />
+                    <span>
+                      {linkedinNotice
+                        ? UI_COPY.hero.linkedinPending[locale]
+                        : UI_COPY.hero.linkedin}
+                    </span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="footer-bottom">
+            <span className="footer-copyright">
+              © {new Date().getFullYear()} {OWNER_PROFILE.fullName}.{' '}
+              {UI_COPY.contact.rights[locale]}
+            </span>
+            <div className="footer-bottom__right">
+              <span className="footer-built">
+                {UI_COPY.contact.builtNote[locale]}
               </span>
-            </button>
-            <button
-              type="button"
-              className="cta-secondary"
-              onClick={handleOpenCv}
-            >
-              <FileText size={15} />
-              <span>{UI_COPY.hero.viewCv[locale]}</span>
-            </button>
+              <button
+                type="button"
+                className="footer-top-link"
+                onClick={handleScrollTop}
+              >
+                <span>{UI_COPY.contact.backToTop[locale]}</span>
+                <ArrowUp size={13} />
+              </button>
+            </div>
           </div>
         </footer>
       </main>

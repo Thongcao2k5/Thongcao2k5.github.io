@@ -182,9 +182,30 @@ export const UI_COPY = {
   },
   contact: {
     kicker: { vi: '04 / LIÊN HỆ', en: '04 / CONTACT' },
+    headline: {
+      vi: 'Sẵn sàng đồng hành cùng đội ngũ của bạn.',
+      en: "Let's build something meaningful together.",
+    },
     subtitle: {
-      vi: 'Sẵn sàng trao đổi cho cơ hội thực tập hoặc Fresher Software Developer.',
-      en: 'Available to connect for Software Developer Intern or Fresher opportunities.',
+      vi: 'Sẵn sàng trao đổi cho vị trí Thực tập sinh hoặc Fresher Software Developer tại TP. Hồ Chí Minh.',
+      en: 'Open to Software Developer Intern or Fresher opportunities in Ho Chi Minh City & remote.',
+    },
+    sendEmail: { vi: 'Gửi Email', en: 'Send Email' },
+    navHeading: { vi: 'ĐIỀU HƯỚNG', en: 'NAVIGATION' },
+    connectHeading: { vi: 'KẾT NỐI', en: 'CONNECT' },
+    homeLink: { vi: 'Trang chủ', en: 'Home' },
+    backToTop: { vi: 'Lên đầu trang', en: 'Back to top' },
+    timezone: {
+      vi: 'TP. Hồ Chí Minh, Việt Nam · GMT+7',
+      en: 'Ho Chi Minh City, Vietnam · GMT+7',
+    },
+    rights: {
+      vi: 'Bảo lưu mọi quyền.',
+      en: 'All rights reserved.',
+    },
+    builtNote: {
+      vi: 'Thiết kế & phát triển với React + TypeScript',
+      en: 'Designed & built with React + TypeScript',
     },
   },
   cvModal: {
