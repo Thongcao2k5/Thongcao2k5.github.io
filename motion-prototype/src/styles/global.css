@@ -2290,25 +2290,144 @@ a:focus-visible {
   inset: 0;
   z-index: 90;
   background: var(--backdrop-scrim);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 20px;
   overscroll-behavior: contain;
+  perspective: 960px;
+}
+
+.confirm-portal-aura {
+  position: fixed;
+  width: min(520px, 90vw);
+  height: min(520px, 90vw);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--glow-a) 0%,
+    var(--glow-b) 38%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.confirm-modal-stage {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 446px);
+  transform-style: preserve-3d;
+}
+
+/* 4 Mechanical HUD Corner Reticles */
+.confirm-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 4;
+  filter: drop-shadow(0 0 6px var(--accent-cyan));
+}
+
+.confirm-corner--tl {
+  top: -7px;
+  left: -7px;
+  border-top: 2px solid var(--accent-cyan);
+  border-left: 2px solid var(--accent-cyan);
+  border-top-left-radius: 8px;
+}
+
+.confirm-corner--tr {
+  top: -7px;
+  right: -7px;
+  border-top: 2px solid var(--accent-emerald);
+  border-right: 2px solid var(--accent-emerald);
+  border-top-right-radius: 8px;
+}
+
+.confirm-corner--bl {
+  bottom: -7px;
+  left: -7px;
+  border-bottom: 2px solid var(--accent-emerald);
+  border-left: 2px solid var(--accent-emerald);
+  border-bottom-left-radius: 8px;
+}
+
+.confirm-corner--br {
+  bottom: -7px;
+  right: -7px;
+  border-bottom: 2px solid var(--accent-cyan);
+  border-right: 2px solid var(--accent-cyan);
+  border-bottom-right-radius: 8px;
+}
+
+/* Center horizontal plasma slit during aperture open & CRT optical shutoff */
+.confirm-shutoff-line {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: 50%;
+  height: 2.5px;
+  margin-top: -1.25px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--accent-cyan) 18%,
+    #ffffff 50%,
+    var(--accent-emerald) 82%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 14px 2px var(--accent-cyan),
+    0 0 28px 4px var(--glow-a);
+  pointer-events: none;
+  z-index: 5;
 }
 
 .confirm-modal {
-  width: min(100%, 440px);
+  position: relative;
+  width: 100%;
   border-radius: 22px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--chip-accent-border);
   background: var(--bg-surface);
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
-  padding: 22px;
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.36),
+    0 0 0 1px var(--border-subtle),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  overflow: hidden;
+  transform-origin: center center;
+  will-change: transform, clip-path, opacity;
+}
+
+.confirm-scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 54px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(34, 211, 238, 0.08) 45%,
+    rgba(34, 211, 238, 0.28) 88%,
+    var(--accent-cyan) 100%
+  );
+  pointer-events: none;
+  z-index: 3;
+}
+
+.confirm-shield-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .confirm-modal__head {
@@ -2327,6 +2446,13 @@ a:focus-visible {
   align-items: center;
   justify-content: center;
   color: var(--text-primary);
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+.confirm-modal__close:hover {
+  border-color: var(--accent-cyan);
+  background: var(--surface-tint);
+  transform: rotate(90deg);
 }
 
 .confirm-modal__title {
@@ -2343,7 +2469,7 @@ a:focus-visible {
 }
 
 .confirm-modal__url-box {
-  padding: 12px 14px;
+  padding: 13px 15px;
   border-radius: 12px;
   border: 1px solid var(--border-subtle);
   background: var(--surface-tint);
@@ -2351,11 +2477,23 @@ a:focus-visible {
 }
 
 .confirm-modal__host {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
   color: var(--accent-cyan);
   margin-bottom: 4px;
+}
+
+.confirm-host-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-emerald);
+  box-shadow: 0 0 8px var(--accent-emerald);
+  flex-shrink: 0;
 }
 
 .confirm-modal__url {
