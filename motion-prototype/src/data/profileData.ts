@@ -36,8 +36,8 @@ export const OWNER_PROFILE = {
   phone: '0345459907',
   githubUrl: 'https://github.com/Thongcao2k5',
   tagline: {
-    vi: 'Xây dựng ứng dụng di động đa nền tảng và hệ thống backend gọn gàng, chú trọng trải nghiệm thực tế và hiệu năng ổn định.',
-    en: 'Building cross-platform mobile apps and clean backend systems with a strong focus on real-world usability and performance.',
+    vi: 'Mình là sinh viên năm 4 CNTT tại TP. Hồ Chí Minh, đam mê phát triển ứng dụng di động Flutter, nền tảng web full-stack và hệ thống backend tối ưu cho Cloud.',
+    en: "I'm a final-year IT student based in Ho Chi Minh City, passionate about building Flutter mobile apps, full-stack web platforms, and cloud-ready backend APIs.",
   },
 };
 
