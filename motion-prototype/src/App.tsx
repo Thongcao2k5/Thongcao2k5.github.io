@@ -21,6 +21,12 @@ import {
 import { MagneticButton } from './components/MagneticButton';
 import { ParticleTextReveal } from './components/ParticleTextReveal';
 import { ProjectShowcase } from './components/ProjectShowcase';
+import {
+  BackToTopButton,
+  HeaderProgressRail,
+  useScrollProgressController,
+  type SectionId,
+} from './components/ScrollProgressHub';
 import { TechStackStage } from './components/TechStackStage';
 import { ThemeToggle } from './components/ThemeToggle';
 import {
@@ -86,12 +92,15 @@ export function App() {
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [cvNotice, setCvNotice] = useState(false);
   const [linkedinNotice, setLinkedinNotice] = useState(false);
+  const [activeSection, setActiveSection] = useState<SectionId>('top');
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [pendingExternal, setPendingExternal] =
     useState<PendingExternalLink | null>(null);
   const [isLabMode, setIsLabMode] = useState<boolean>(() => isLabRouteActive());
   const pageRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
+
+  const scrollHub = useScrollProgressController(setActiveSection);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -174,24 +183,6 @@ export function App() {
   // GSAP ScrollTrigger Parallax & Section Reveal (GPU-composited only, no blur filters)
   useEffect(() => {
     const ctx = gsap.context(() => {
-      const progressEl = pageRef.current?.querySelector('.scroll-progress-bar');
-      if (progressEl) {
-        if (env.effectiveReducedMotion) {
-          gsap.set(progressEl, { scaleX: 1 });
-        } else {
-          gsap.to(progressEl, {
-            scaleX: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: pageRef.current,
-              start: 'top top',
-              end: 'bottom bottom',
-              scrub: 0.12,
-            },
-          });
-        }
-      }
-
       const heads = gsap.utils.toArray<HTMLElement>('.scroll-head');
       const eduCards = gsap.utils.toArray<HTMLElement>('.reveal-edu');
       const panels = gsap.utils.toArray<HTMLElement>('.reveal-panel');
@@ -396,11 +387,38 @@ export function App() {
     requestExternalUrl(url, `${OWNER_PROFILE.fullName} · LinkedIn`);
   };
 
-  const scrollToSection = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({
-      behavior: env.effectiveReducedMotion ? 'auto' : 'smooth',
-    });
-  };
+  const scrollToSection = useCallback(
+    (id: string) => {
+      if (id === 'top') {
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(0, { immediate: env.effectiveReducedMotion });
+        } else {
+          window.scrollTo({
+            top: 0,
+            behavior: env.effectiveReducedMotion ? 'auto' : 'smooth',
+          });
+        }
+        return;
+      }
+      const target = document.getElementById(id);
+      if (!target) return;
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(target, {
+          offset: -72,
+          immediate: env.effectiveReducedMotion,
+        });
+      } else {
+        target.scrollIntoView({
+          behavior: env.effectiveReducedMotion ? 'auto' : 'smooth',
+        });
+      }
+    },
+    [env.effectiveReducedMotion]
+  );
+
+  const handleScrollTop = useCallback(() => {
+    scrollToSection('top');
+  }, [scrollToSection]);
 
   if (isLabMode) {
     return (
@@ -445,21 +463,21 @@ export function App() {
           <nav className="header-nav" aria-label="Primary navigation">
             <button
               type="button"
-              className="header-nav__link"
+              className={`header-nav__link${activeSection === 'about' ? ' is-active' : ''}`}
               onClick={() => scrollToSection('about')}
             >
               {UI_COPY.nav.about[locale]}
             </button>
             <button
               type="button"
-              className="header-nav__link"
+              className={`header-nav__link${activeSection === 'works' ? ' is-active' : ''}`}
               onClick={() => scrollToSection('works')}
             >
               {UI_COPY.nav.works[locale]}
             </button>
             <button
               type="button"
-              className="header-nav__link"
+              className={`header-nav__link${activeSection === 'contact' ? ' is-active' : ''}`}
               onClick={() => scrollToSection('contact')}
             >
               {UI_COPY.nav.contact[locale]}
@@ -495,7 +513,16 @@ export function App() {
             />
           </div>
         </div>
-        <div className="scroll-progress-bar" aria-hidden="true" />
+        <HeaderProgressRail
+          fillRef={scrollHub.fillRef}
+          cometRef={scrollHub.cometRef}
+          trackRef={scrollHub.trackRef}
+          milestones={scrollHub.milestones}
+          passedCount={scrollHub.passedCount}
+          reducedMotion={env.effectiveReducedMotion}
+          locale={locale}
+          onJumpSection={scrollToSection}
+        />
       </header>
 
       <main id="top" className="container">
@@ -800,6 +827,16 @@ export function App() {
           </div>
         </footer>
       </main>
+
+      <BackToTopButton
+        ringCircleRef={scrollHub.ringCircleRef}
+        pctRef={scrollHub.pctRef}
+        visible={scrollHub.showBackToTop}
+        hidden={isDrawerOpen || Boolean(pendingExternal)}
+        reducedMotion={env.effectiveReducedMotion}
+        locale={locale}
+        onScrollTop={handleScrollTop}
+      />
 
       <ExternalLinkModal
         pending={pendingExternal}
