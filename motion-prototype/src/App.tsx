@@ -2,7 +2,17 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { ArrowDown, Check, Copy, Mail, Phone } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Award,
+  Check,
+  Copy,
+  FileDown,
+  GraduationCap,
+  Mail,
+  Phone,
+} from 'lucide-react';
 import { AnimatedHeadline } from './components/AnimatedHeadline';
 import {
   ExternalLinkModal,
@@ -41,6 +51,20 @@ function GithubMark({ size = 15 }: { size?: number }) {
   );
 }
 
+function LinkedInMark({ size = 15 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0Z" />
+    </svg>
+  );
+}
+
 gsap.registerPlugin(ScrollTrigger);
 
 function isLabRouteActive(): boolean {
@@ -60,6 +84,8 @@ export function App() {
     return saved === 'dark' ? 'dark' : 'light';
   });
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [cvNotice, setCvNotice] = useState(false);
+  const [linkedinNotice, setLinkedinNotice] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [pendingExternal, setPendingExternal] =
     useState<PendingExternalLink | null>(null);
@@ -167,16 +193,22 @@ export function App() {
       }
 
       const heads = gsap.utils.toArray<HTMLElement>('.scroll-head');
+      const eduCards = gsap.utils.toArray<HTMLElement>('.reveal-edu');
       const panels = gsap.utils.toArray<HTMLElement>('.reveal-panel');
       const cards = gsap.utils.toArray<HTMLElement>('.reveal-card');
-      const contactLinks = gsap.utils.toArray<HTMLElement>('.contact-links > a');
+      const contactLinks = gsap.utils.toArray<HTMLElement>('.contact-links > *');
       const parallaxNodes = gsap.utils.toArray<HTMLElement>('[data-parallax]');
 
       if (env.effectiveReducedMotion) {
-        gsap.set([...heads, ...panels, ...cards, ...contactLinks, ...parallaxNodes], {
-          clearProps: 'all',
-        });
-        [...panels, ...cards].forEach((el) => el.classList.add('is-revealed'));
+        gsap.set(
+          [...heads, ...eduCards, ...panels, ...cards, ...contactLinks, ...parallaxNodes],
+          {
+            clearProps: 'all',
+          }
+        );
+        [...eduCards, ...panels, ...cards].forEach((el) =>
+          el.classList.add('is-revealed')
+        );
         return;
       }
 
@@ -274,6 +306,7 @@ export function App() {
         });
       };
 
+      animateTechCardGroup(eduCards, 1);
       animateTechCardGroup(panels, 2);
       animateTechCardGroup(cards, 3);
 
@@ -334,6 +367,33 @@ export function App() {
     } catch {
       window.location.href = `mailto:${OWNER_PROFILE.email}`;
     }
+  };
+
+  const handleCvAction = () => {
+    const cvUrl = OWNER_PROFILE.cvUrl.trim();
+    if (!cvUrl) {
+      setCvNotice(true);
+      window.setTimeout(() => setCvNotice(false), 2400);
+      return;
+    }
+    if (/^https?:\/\//i.test(cvUrl)) {
+      requestExternalUrl(cvUrl, `${OWNER_PROFILE.fullName} · CV (PDF)`);
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = cvUrl;
+    a.download = 'Cao-Minh-Thong-CV.pdf';
+    a.click();
+  };
+
+  const handleLinkedInAction = () => {
+    const url = OWNER_PROFILE.linkedinUrl.trim();
+    if (!url) {
+      setLinkedinNotice(true);
+      window.setTimeout(() => setLinkedinNotice(false), 2400);
+      return;
+    }
+    requestExternalUrl(url, `${OWNER_PROFILE.fullName} · LinkedIn`);
   };
 
   const scrollToSection = (id: string) => {
@@ -471,6 +531,20 @@ export function App() {
               </MagneticButton>
 
               <MagneticButton
+                onClick={handleCvAction}
+                isTouch={env.isTouchDevice}
+                reducedMotion={env.effectiveReducedMotion}
+                className="cta-secondary"
+              >
+                <FileDown size={15} />
+                <span>
+                  {cvNotice
+                    ? UI_COPY.hero.cvPending[locale]
+                    : UI_COPY.hero.downloadCv[locale]}
+                </span>
+              </MagneticButton>
+
+              <MagneticButton
                 href={OWNER_PROFILE.githubUrl}
                 target="_blank"
                 rel="noreferrer"
@@ -483,6 +557,20 @@ export function App() {
               >
                 <GithubMark size={15} />
                 <span>GitHub</span>
+              </MagneticButton>
+
+              <MagneticButton
+                onClick={handleLinkedInAction}
+                isTouch={env.isTouchDevice}
+                reducedMotion={env.effectiveReducedMotion}
+                className="cta-secondary"
+              >
+                <LinkedInMark size={15} />
+                <span>
+                  {linkedinNotice
+                    ? UI_COPY.hero.linkedinPending[locale]
+                    : UI_COPY.hero.linkedin}
+                </span>
               </MagneticButton>
 
               <MagneticButton
@@ -535,6 +623,51 @@ export function App() {
             <p className="section-note scroll-note">
               {UI_COPY.aboutSection.note[locale]}
             </p>
+          </div>
+
+          <div className="education-card reveal-edu">
+            <span className="tech-scanline" aria-hidden="true" />
+            <div className="education-card__left">
+              <div className="telemetry-panel__label tech-stagger">
+                {UI_COPY.aboutSection.educationKicker[locale]}
+              </div>
+              <div className="education-card__school tech-stagger">
+                <GraduationCap size={20} className="education-card__icon" />
+                <a
+                  href={OWNER_PROFILE.education.schoolUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="education-school-link"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    requestExternalUrl(
+                      OWNER_PROFILE.education.schoolUrl,
+                      OWNER_PROFILE.education.schoolName[locale]
+                    );
+                  }}
+                >
+                  <span>{OWNER_PROFILE.education.schoolName[locale]}</span>
+                  <ArrowUpRight size={15} />
+                </a>
+              </div>
+              <p className="education-card__major tech-stagger">
+                {UI_COPY.aboutSection.majorLabel[locale]}:{' '}
+                <strong>{OWNER_PROFILE.education.major[locale]}</strong>
+              </p>
+            </div>
+
+            <div className="education-card__badges tech-stagger">
+              <div className="education-gpa-pill">
+                <Award size={15} />
+                <span>
+                  {UI_COPY.aboutSection.gpaLabel}:{' '}
+                  <strong>{OWNER_PROFILE.education.gpa}</strong>
+                </span>
+              </div>
+              <span className="mono-chip mono-chip--accent">
+                {OWNER_PROFILE.education.readiness[locale]}
+              </span>
+            </div>
           </div>
 
           <div className="parallax-band">
@@ -640,6 +773,30 @@ export function App() {
               <GithubMark size={15} />
               <span>Thongcao2k5</span>
             </a>
+            <button
+              type="button"
+              className="cta-secondary"
+              onClick={handleLinkedInAction}
+            >
+              <LinkedInMark size={15} />
+              <span>
+                {linkedinNotice
+                  ? UI_COPY.hero.linkedinPending[locale]
+                  : UI_COPY.hero.linkedin}
+              </span>
+            </button>
+            <button
+              type="button"
+              className="cta-secondary"
+              onClick={handleCvAction}
+            >
+              <FileDown size={15} />
+              <span>
+                {cvNotice
+                  ? UI_COPY.hero.cvPending[locale]
+                  : UI_COPY.hero.downloadCv[locale]}
+              </span>
+            </button>
           </div>
         </footer>
       </main>

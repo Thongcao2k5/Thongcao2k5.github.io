@@ -16,10 +16,14 @@ export interface ProjectItem {
   extraImages?: string[];
   summary: LocalizedText;
   architectureNote: LocalizedText;
+  teamRole: LocalizedText;
+  problemSolved: LocalizedText;
+  outcome: LocalizedText;
   stack: string[];
   accent: string;
   repoUrl: string;
   demoUrl?: string;
+  videoUrl?: string;
   metrics: { label: LocalizedText; value: string }[];
 }
 
@@ -35,6 +39,24 @@ export const OWNER_PROFILE = {
   email: 'minhthong0610.it@gmail.com',
   phone: '0345459907',
   githubUrl: 'https://github.com/Thongcao2k5',
+  cvUrl: '', // TODO: Gắn đường dẫn CV PDF (vd: './Cao-Minh-Thong-CV.pdf' hoặc link Google Drive)
+  linkedinUrl: '', // TODO: Gắn link LinkedIn (vd: 'https://www.linkedin.com/in/...')
+  education: {
+    schoolName: {
+      vi: 'Đại học Công nghệ TP.HCM (HUTECH)',
+      en: 'HUTECH University',
+    },
+    schoolUrl: 'https://www.hutech.edu.vn/',
+    major: {
+      vi: 'Công nghệ Phần mềm · Công nghệ Thông tin',
+      en: 'Software Engineering · Information Technology',
+    },
+    gpa: '3.51 / 4.0',
+    readiness: {
+      vi: 'Sinh viên năm 4 · Sẵn sàng Intern / Fresher',
+      en: 'Final-year Student · Open for Intern / Fresher',
+    },
+  },
   tagline: {
     vi: 'Mình là sinh viên năm 4 CNTT tại TP. Hồ Chí Minh, đam mê phát triển ứng dụng di động Flutter, nền tảng web full-stack và hệ thống backend tối ưu cho Cloud.',
     en: "I'm a final-year IT student based in Ho Chi Minh City, passionate about building Flutter mobile apps, full-stack web platforms, and cloud-ready backend APIs.",
@@ -53,19 +75,35 @@ export const UI_COPY = {
       en: 'OPEN FOR INTERN / FRESHER',
     },
     viewWorks: { vi: 'Xem dự án', en: 'View Projects' },
+    downloadCv: { vi: 'Tải CV (PDF)', en: 'Download CV' },
+    cvPending: {
+      vi: 'CV đang cập nhật (liên hệ Email)',
+      en: 'CV PDF coming soon (email for copy)',
+    },
+    linkedin: 'LinkedIn',
+    linkedinPending: {
+      vi: 'LinkedIn (gắn link sau)',
+      en: 'LinkedIn (coming soon)',
+    },
     copyEmail: { vi: 'Copy Email', en: 'Copy Email' },
     copiedEmail: { vi: 'Đã chép Email', en: 'Email Copied' },
   },
   aboutSection: {
     kicker: { vi: '02 / GIỚI THIỆU', en: '02 / ABOUT' },
     title: {
-      vi: 'Sinh viên năm 4 Công nghệ Thông tin',
-      en: 'Final-year IT Student',
+      vi: 'Công nghệ Phần mềm — HUTECH',
+      en: 'Software Engineering at HUTECH',
     },
     note: {
-      vi: 'Sinh năm 2005 tại TP. Hồ Chí Minh. Định hướng phát triển phần mềm từ giao diện người dùng di động đến API và cơ sở dữ liệu.',
-      en: 'Born in 2005 in Ho Chi Minh City. Focused on end-to-end software development from mobile interfaces to APIs and databases.',
+      vi: 'Sinh năm 2005 tại TP. Hồ Chí Minh · GPA 3.51/4.0. Định hướng phát triển phần mềm từ giao diện người dùng di động đến API và cơ sở dữ liệu.',
+      en: 'Born in 2005 in Ho Chi Minh City · GPA 3.51/4.0. Focused on end-to-end software development from mobile interfaces to APIs and databases.',
     },
+    educationKicker: {
+      vi: 'HỌC VẤN · CHUYÊN NGÀNH · GPA',
+      en: 'EDUCATION · MAJOR · GPA',
+    },
+    majorLabel: { vi: 'Chuyên ngành', en: 'Major' },
+    gpaLabel: 'GPA',
     cards: [
       {
         label: { vi: 'MOBILE DEVELOPMENT', en: 'MOBILE DEVELOPMENT' },
@@ -115,6 +153,18 @@ export const UI_COPY = {
       en: 'View Case Study',
     },
     drawerCaseLabel: { vi: 'DỰ ÁN', en: 'PROJECT' },
+    drawerRoleHeading: {
+      vi: '01 · TEAM SIZE & VAI TRÒ CHÍNH',
+      en: '01 · TEAM SIZE & PRIMARY ROLE',
+    },
+    drawerProblemHeading: {
+      vi: '02 · BÀI TOÁN KỸ THUẬT ĐÃ GIẢI',
+      en: '02 · TECHNICAL CHALLENGE & SOLUTION',
+    },
+    drawerOutcomeHeading: {
+      vi: '03 · KẾT QUẢ & TRIỂN KHAI',
+      en: '03 · OUTCOME & DELIVERY',
+    },
     drawerArchHeading: {
       vi: 'ĐIỂM NỔI BẬT',
       en: 'HIGHLIGHTS',
@@ -122,6 +172,15 @@ export const UI_COPY = {
     drawerTechHeading: { vi: 'CÔNG NGHỆ', en: 'TECH STACK' },
     drawerRepoBtn: { vi: 'Xem trên GitHub', en: 'GitHub Repository' },
     drawerDemoBtn: { vi: 'Xem Live Demo', en: 'Live Demo' },
+    drawerVideoBtn: { vi: 'Xem Video Demo', en: 'Video Demo' },
+    drawerDemoSoon: {
+      vi: 'Live Demo (Cập nhật sau)',
+      en: 'Live Demo (Coming soon)',
+    },
+    drawerVideoSoon: {
+      vi: 'Video Demo (Cập nhật sau)',
+      en: 'Video Demo (Coming soon)',
+    },
     drawerCloseAria: { vi: 'Đóng chi tiết dự án', en: 'Close project details' },
   },
   contact: {
@@ -157,10 +216,24 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
       vi: 'Phân quyền RBAC đa vai trò, gọi thoại/video qua LiveKit, check-in mã QR, 33 file migration PostgreSQL và Design System riêng.',
       en: 'Multi-role RBAC, LiveKit voice/video calls, QR check-in, 33 PostgreSQL migrations, and a dedicated Design System.',
     },
+    teamRole: {
+      // TODO: Cập nhật số thành viên thực tế (vd: Team 4 thành viên · Backend & Flutter Lead)
+      vi: 'Fullstack & Mobile Developer — Phụ trách kiến trúc hệ thống, luồng Flutter App cho Member/Coach, Admin Web và Express 5 + PostgreSQL API.',
+      en: 'Fullstack & Mobile Developer — Owned system architecture, Flutter Member/Coach flows, Admin Web dashboard, and Express 5 + PostgreSQL API.',
+    },
+    problemSolved: {
+      vi: 'Đồng bộ phân quyền RBAC đa vai trò trên 4 ứng dụng, tích hợp gọi thoại/video LiveKit, check-in mã QR và quản lý 33 PostgreSQL migrations nhất quán.',
+      en: 'Unified multi-role RBAC across 4 apps, integrated LiveKit voice/video calls, built QR check-in validation, and maintained 33 PostgreSQL migrations.',
+    },
+    outcome: {
+      vi: 'Hoàn thiện hệ sinh thái 4 module sẵn sàng vận hành cùng Design System được triển khai live trên Vercel.',
+      en: 'Delivered a cohesive 4-module fitness ecosystem alongside a live Design System hosted on Vercel.',
+    },
     stack: ['Flutter', 'Node.js', 'Express 5', 'PostgreSQL', 'Vite', 'LiveKit'],
     accent: '#22D3EE',
     repoUrl: 'https://github.com/Thongcao2k5/MetaGym',
     demoUrl: 'https://metagym-design-system.vercel.app',
+    videoUrl: '', // TODO: Gắn link Video Demo (YouTube / Google Drive)
     metrics: [
       { label: { vi: 'Ứng dụng', en: 'Modules' }, value: '4 Apps' },
       { label: { vi: 'Migrations', en: 'Migrations' }, value: '33 SQL' },
@@ -189,9 +262,24 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
       vi: 'Schema chuẩn hóa với Prisma ORM, dữ liệu mẫu tự động, thanh toán VNPAY/MoMo và luồng đặt sân theo khung giờ 30 phút.',
       en: 'Normalized schema via Prisma ORM, idempotent seed pipeline, VNPAY/MoMo payments, and 30-minute slot court booking workflow.',
     },
+    teamRole: {
+      // TODO: Cập nhật số thành viên thực tế (vd: Team 3 thành viên · Mobile & Backend)
+      vi: 'Mobile & Backend Developer — Phát triển các màn hình Flutter và thiết kế REST API Express TypeScript + Prisma ORM.',
+      en: 'Mobile & Backend Developer — Built Flutter client screens and designed the Express TypeScript + Prisma REST API.',
+    },
+    problemSolved: {
+      vi: 'Giải bài toán đặt sân theo khung giờ 30 phút tránh trùng lịch, đồng bộ giỏ hàng dụng cụ thể thao và tích hợp thanh toán VNPAY / MoMo.',
+      en: 'Solved 30-minute court slot scheduling to avoid overlapping bookings while integrating gear checkout and VNPAY / MoMo flows.',
+    },
+    outcome: {
+      vi: 'Hoàn chỉnh luồng đặt sân, mua sắm và theo dõi đơn hàng trên di động kèm dữ liệu Prisma seed tái lập tự động.',
+      en: 'Completed end-to-end mobile court booking, gear shopping, and order tracking backed by reproducible Prisma seed scripts.',
+    },
     stack: ['Flutter', 'TypeScript', 'Express', 'Prisma', 'PostgreSQL'],
     accent: '#34D399',
     repoUrl: 'https://github.com/Thongcao2k5/Lap-trinh-tren-thiet-bi-di-dong',
+    demoUrl: '', // TODO: Gắn link Demo / APK nếu có
+    videoUrl: '', // TODO: Gắn link Video Demo (YouTube / Google Drive)
     metrics: [
       { label: { vi: 'Nền tảng', en: 'Platform' }, value: 'Mobile App' },
       { label: { vi: 'ORM', en: 'ORM' }, value: 'Prisma TS' },
@@ -221,9 +309,24 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
       vi: 'Quản lý biến thể sản phẩm theo SKU, thanh toán VNPay, đăng nhập Google/Facebook OAuth, Serilog và xuất báo cáo Excel.',
       en: 'SKU-based product variant management, VNPay gateway, Google/Facebook OAuth, Serilog rolling logs, and Excel report export.',
     },
+    teamRole: {
+      // TODO: Cập nhật số thành viên thực tế (vd: Đồ án cá nhân hoặc Team 2 thành viên)
+      vi: 'Backend & System Developer — Xây dựng hệ thống ASP.NET Core 9 MVC theo mô hình Repository + UnitOfWork và giao diện quản trị.',
+      en: 'Backend & System Developer — Built the ASP.NET Core 9 MVC architecture using Repository + UnitOfWork and Admin dashboard.',
+    },
+    problemSolved: {
+      vi: 'Thiết kế quản lý biến thể phụ tùng theo SKU, tích hợp xác thực OAuth (Google/Facebook), xử lý thanh toán VNPay và ghi log Serilog.',
+      en: 'Modeled SKU-level parts variants, integrated Google/Facebook OAuth authentication, handled VNPay payments, and configured Serilog.',
+    },
+    outcome: {
+      vi: 'Hoàn thiện cổng thương mại điện tử và trang quản trị tích hợp đặt lịch sửa xe cùng tính năng xuất báo cáo Excel.',
+      en: 'Delivered a full e-commerce storefront, service appointment booking, and admin portal with automated Excel reporting.',
+    },
     stack: ['ASP.NET Core 9', 'EF Core 9', 'SQL Server', 'VNPay', 'OAuth'],
     accent: '#A78BFA',
     repoUrl: 'https://github.com/Thongcao2k5/DACS',
+    demoUrl: '', // TODO: Gắn link Live Demo nếu có
+    videoUrl: '', // TODO: Gắn link Video Demo (YouTube / Google Drive)
     metrics: [
       { label: { vi: 'Kiến trúc', en: 'Pattern' }, value: 'Repo + UoW' },
       { label: { vi: 'Thanh toán', en: 'Payment' }, value: 'VNPay' },

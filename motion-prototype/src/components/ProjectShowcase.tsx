@@ -8,6 +8,7 @@ import {
   ExternalLink,
   Layers,
   Maximize2,
+  PlayCircle,
   X,
 } from 'lucide-react';
 import { UI_COPY, type Locale, type ProjectItem } from '../data/profileData';
@@ -354,27 +355,33 @@ export function ProjectShowcase({
                     {selected.summary[locale]}
                   </p>
 
-                  <div
-                    style={{
-                      padding: '16px',
-                      borderRadius: '14px',
-                      border: '1px solid var(--border-subtle)',
-                      background: 'var(--surface-tint)',
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '11px',
-                        color: 'var(--text-muted)',
-                        marginBottom: '6px',
-                      }}
-                    >
-                      {UI_COPY.worksSection.drawerArchHeading[locale]}
+                  <div className="drawer-case-steps">
+                    <div className="drawer-case-step">
+                      <div className="drawer-case-step__label">
+                        {UI_COPY.worksSection.drawerRoleHeading[locale]}
+                      </div>
+                      <p className="drawer-case-step__text">
+                        {selected.teamRole[locale]}
+                      </p>
                     </div>
-                    <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-primary)' }}>
-                      {selected.architectureNote[locale]}
-                    </p>
+
+                    <div className="drawer-case-step">
+                      <div className="drawer-case-step__label">
+                        {UI_COPY.worksSection.drawerProblemHeading[locale]}
+                      </div>
+                      <p className="drawer-case-step__text">
+                        {selected.problemSolved[locale]}
+                      </p>
+                    </div>
+
+                    <div className="drawer-case-step">
+                      <div className="drawer-case-step__label">
+                        {UI_COPY.worksSection.drawerOutcomeHeading[locale]}
+                      </div>
+                      <p className="drawer-case-step__text">
+                        {selected.outcome[locale]}
+                      </p>
+                    </div>
                   </div>
 
                   <div className="drawer-metrics">
@@ -439,7 +446,7 @@ export function ProjectShowcase({
                       <span>{UI_COPY.worksSection.drawerRepoBtn[locale]}</span>
                       <ExternalLink size={15} />
                     </a>
-                    {selected.demoUrl && (
+                    {selected.demoUrl ? (
                       <a
                         href={selected.demoUrl}
                         target="_blank"
@@ -455,6 +462,33 @@ export function ProjectShowcase({
                         <span>{UI_COPY.worksSection.drawerDemoBtn[locale]}</span>
                         <ArrowUpRight size={15} />
                       </a>
+                    ) : (
+                      <span className="cta-soon">
+                        <ArrowUpRight size={14} />
+                        <span>{UI_COPY.worksSection.drawerDemoSoon[locale]}</span>
+                      </span>
+                    )}
+                    {selected.videoUrl ? (
+                      <a
+                        href={selected.videoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="cta-secondary"
+                        onClick={(e) => {
+                          if (onOpenExternal && selected.videoUrl) {
+                            e.preventDefault();
+                            onOpenExternal(selected.videoUrl, `${selected.title} · Video Demo`);
+                          }
+                        }}
+                      >
+                        <PlayCircle size={15} />
+                        <span>{UI_COPY.worksSection.drawerVideoBtn[locale]}</span>
+                      </a>
+                    ) : (
+                      <span className="cta-soon">
+                        <PlayCircle size={14} />
+                        <span>{UI_COPY.worksSection.drawerVideoSoon[locale]}</span>
+                      </span>
                     )}
                     </div>
                   </div>
