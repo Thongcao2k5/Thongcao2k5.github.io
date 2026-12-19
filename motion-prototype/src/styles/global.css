@@ -122,7 +122,6 @@ body {
   position: relative;
   width: 100%;
   overflow-x: clip;
-  padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px));
 }
 
 a {
@@ -270,23 +269,21 @@ a:focus-visible {
   }
 }
 
-/* Fixed GPU-composited header across Desktop, Tablet & Mobile (immune to sticky/overflow bugs) */
+/* Sticky header as direct child of #root (zero overflow/transform ancestors so iOS Safari never clips it) */
 .site-header {
-  position: fixed;
+  position: -webkit-sticky;
+  position: sticky;
   top: 0;
   left: 0;
-  right: 0;
   width: 100%;
+  max-width: 100%;
   z-index: 50;
-  padding-top: env(safe-area-inset-top, 0px);
-  height: calc(var(--header-h) + env(safe-area-inset-top, 0px));
+  height: var(--header-h);
   border-bottom: 1px solid var(--border-subtle);
   background: var(--header-bg);
   box-shadow: var(--header-shadow);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  transform: translate3d(0, 0, 0);
-  -webkit-transform: translate3d(0, 0, 0);
   transition: background-color 580ms cubic-bezier(0.22, 1, 0.36, 1) 120ms,
     border-color 450ms ease 120ms;
 }
@@ -355,7 +352,7 @@ a:focus-visible {
     0 0 10px 2px var(--accent-cyan),
     0 0 22px 5px var(--glow-a);
   opacity: 0;
-  transform: translate3d(0, -50%, 0);
+  transform: translate3d(6px, -50%, 0);
   transition: opacity 220ms ease;
   will-change: transform;
   pointer-events: none;
@@ -617,7 +614,7 @@ a:focus-visible {
 
 .mobile-nav-sheet {
   position: fixed;
-  top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 10px);
+  top: calc(var(--header-h) + 10px);
   left: 12px;
   right: 12px;
   z-index: 55;

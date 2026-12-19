@@ -211,10 +211,10 @@ export function useScrollProgressController(
         fillRef.current.style.transform = `scaleX(${progress})`;
       }
 
-      // 2. Update Comet Spark Head (GPU translate3d)
+      // 2. Update Comet Spark Head (GPU translate3d, clamped inside rail bounds to prevent horizontal overflow)
       if (cometRef.current && trackRef.current) {
         const width = trackRef.current.clientWidth;
-        const x = progress * width;
+        const x = Math.min(Math.max(6, progress * width), Math.max(6, width - 6));
         cometRef.current.style.transform = `translate3d(${x}px, -50%, 0)`;
         cometRef.current.style.opacity = progress > 0.008 ? '1' : '0';
       }
