@@ -223,7 +223,7 @@ export function TechStackStage({
       </div>
 
       {TECH_NODES.map((node, index) => {
-        const radiusPct = node.ring === 'inner' ? 28 : 42.5;
+        const radiusPct = node.ring === 'inner' ? 27.5 : 41.5;
         const rad = (node.angleDeg * Math.PI) / 180;
         const leftPct = 50 + Math.cos(rad) * radiusPct;
         const topPct = 50 + Math.sin(rad) * radiusPct;
@@ -234,7 +234,7 @@ export function TechStackStage({
           <motion.button
             key={node.id}
             type="button"
-            className={`tech-orbit-node ${
+            className={`tech-orbit-node tech-orbit-node--${node.ring} ${
               isActive ? 'tech-orbit-node--active' : ''
             }`}
             style={{
@@ -267,7 +267,7 @@ export function TechStackStage({
             aria-label={`${node.name}: ${node.category[locale]}`}
             title={node.name}
           >
-            {node.renderIcon(nodeColor, node.ring === 'inner' ? 22 : 20)}
+            {node.renderIcon(nodeColor, node.ring === 'inner' ? 29 : 26)}
           </motion.button>
         );
       })}
