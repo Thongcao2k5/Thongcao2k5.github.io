@@ -741,8 +741,8 @@ a:focus-visible {
 }
 
 .tech-ring--outer {
-  width: 83%;
-  height: 83%;
+  width: 85%;
+  height: 85%;
   opacity: 0.72;
   animation: techRingSpinReverse 48s linear infinite;
 }
@@ -805,9 +805,9 @@ a:focus-visible {
 .tech-orbit-node {
   position: absolute;
   z-index: 3;
-  width: 58px;
-  height: 58px;
-  border-radius: 16px;
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   box-shadow: var(--card-shadow);
@@ -819,9 +819,9 @@ a:focus-visible {
 }
 
 .tech-orbit-node--outer {
-  width: 54px;
-  height: 54px;
-  border-radius: 15px;
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
 }
 
 .tech-orbit-node:hover,
@@ -1511,21 +1511,21 @@ a:focus-visible {
   }
 
   .tech-orbit-node {
-    width: 46px;
-    height: 46px;
-    border-radius: 13px;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
   }
 
   .tech-orbit-node--outer {
-    width: 43px;
-    height: 43px;
-    border-radius: 12px;
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
   }
 
   .tech-orbit-node svg,
   .tech-orbit-node img {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
   }
 
   .tech-stage__hint {

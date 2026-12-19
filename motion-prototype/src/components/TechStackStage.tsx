@@ -1,8 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import {
+  siCloudflare,
   siDotnet,
   siFigma,
+  siFirebase,
   siFlutter,
   siGithub,
   siJira,
@@ -10,7 +12,11 @@ import {
   siPostgresql,
   siPrisma,
   siReact,
+  siRender,
+  siSupabase,
+  siTidb,
   siTypescript,
+  siVercel,
   siVite,
   type SimpleIcon,
 } from 'simple-icons';
@@ -57,7 +63,7 @@ function BrandSvg({
 }
 
 const TECH_NODES: TechNode[] = [
-  // Inner Ring — 4 Core Pillars (45° diagonal symmetry)
+  // Inner Ring — 6 Core Engineering Stack (60° spacing)
   {
     id: 'flutter',
     name: 'Flutter',
@@ -65,8 +71,18 @@ const TECH_NODES: TechNode[] = [
     darkColor: '#38BDF8',
     lightColor: '#02569B',
     ring: 'inner',
-    angleDeg: -135,
+    angleDeg: -90,
     renderIcon: (c, s) => <BrandSvg icon={siFlutter} color={c} size={s} />,
+  },
+  {
+    id: 'react',
+    name: 'React',
+    category: { vi: 'Giao diện Web tương tác', en: 'Interactive Web UI' },
+    darkColor: '#61DAFB',
+    lightColor: '#0284C7',
+    ring: 'inner',
+    angleDeg: -30,
+    renderIcon: (c, s) => <BrandSvg icon={siReact} color={c} size={s} />,
   },
   {
     id: 'nodejs',
@@ -75,7 +91,7 @@ const TECH_NODES: TechNode[] = [
     darkColor: '#5FA04E',
     lightColor: '#3C873A',
     ring: 'inner',
-    angleDeg: -45,
+    angleDeg: 30,
     renderIcon: (c, s) => <BrandSvg icon={siNodedotjs} color={c} size={s} />,
   },
   {
@@ -85,7 +101,7 @@ const TECH_NODES: TechNode[] = [
     darkColor: '#A78BFA',
     lightColor: '#512BD4',
     ring: 'inner',
-    angleDeg: 45,
+    angleDeg: 90,
     renderIcon: (c, s) => <BrandSvg icon={siDotnet} color={c} size={s} />,
   },
   {
@@ -95,20 +111,8 @@ const TECH_NODES: TechNode[] = [
     darkColor: '#60A5FA',
     lightColor: '#336791',
     ring: 'inner',
-    angleDeg: 135,
+    angleDeg: 150,
     renderIcon: (c, s) => <BrandSvg icon={siPostgresql} color={c} size={s} />,
-  },
-
-  // Outer Ring — 8 Ecosystem & Workflow Icons (staggered 22.5° from inner ring)
-  {
-    id: 'react',
-    name: 'React',
-    category: { vi: 'Giao diện Web tương tác', en: 'Interactive Web UI' },
-    darkColor: '#61DAFB',
-    lightColor: '#0284C7',
-    ring: 'outer',
-    angleDeg: -112.5,
-    renderIcon: (c, s) => <BrandSvg icon={siReact} color={c} size={s} />,
   },
   {
     id: 'typescript',
@@ -116,9 +120,21 @@ const TECH_NODES: TechNode[] = [
     category: { vi: 'Mã nguồn an toàn kiểu', en: 'Type-Safe Application Code' },
     darkColor: '#3B82F6',
     lightColor: '#3178C6',
-    ring: 'outer',
-    angleDeg: -67.5,
+    ring: 'inner',
+    angleDeg: 210,
     renderIcon: (c, s) => <BrandSvg icon={siTypescript} color={c} size={s} />,
+  },
+
+  // Outer Ring — 12 Cloud, BaaS, Database & Workflow Tools (30° spacing, staggered 15°)
+  {
+    id: 'vite',
+    name: 'Vite',
+    category: { vi: 'Build & Bundler hiện đại', en: 'Modern Build & Bundler' },
+    darkColor: '#A78BFA',
+    lightColor: '#7C3AED',
+    ring: 'outer',
+    angleDeg: -75,
+    renderIcon: (c, s) => <BrandSvg icon={siVite} color={c} size={s} />,
   },
   {
     id: 'prisma',
@@ -127,7 +143,7 @@ const TECH_NODES: TechNode[] = [
     darkColor: '#F3F5F8',
     lightColor: '#2D3748',
     ring: 'outer',
-    angleDeg: -22.5,
+    angleDeg: -45,
     renderIcon: (c, s) => <BrandSvg icon={siPrisma} color={c} size={s} />,
   },
   {
@@ -137,7 +153,7 @@ const TECH_NODES: TechNode[] = [
     darkColor: '#F87171',
     lightColor: '#DC2626',
     ring: 'outer',
-    angleDeg: 22.5,
+    angleDeg: -15,
     renderIcon: (_c, s) => (
       <img
         src="./icons/sqlserver.svg"
@@ -149,14 +165,64 @@ const TECH_NODES: TechNode[] = [
     ),
   },
   {
-    id: 'vite',
-    name: 'Vite',
-    category: { vi: 'Build & Triển khai nhanh', en: 'Fast Build & Deployment' },
-    darkColor: '#A78BFA',
-    lightColor: '#7C3AED',
+    id: 'tidb',
+    name: 'TiDB',
+    category: { vi: 'Distributed SQL Cloud DB', en: 'Distributed SQL Cloud DB' },
+    darkColor: '#F87171',
+    lightColor: '#DC150B',
     ring: 'outer',
-    angleDeg: 67.5,
-    renderIcon: (c, s) => <BrandSvg icon={siVite} color={c} size={s} />,
+    angleDeg: 15,
+    renderIcon: (c, s) => <BrandSvg icon={siTidb} color={c} size={s} />,
+  },
+  {
+    id: 'supabase',
+    name: 'Supabase',
+    category: { vi: 'Postgres BaaS & Storage', en: 'Postgres BaaS & Storage' },
+    darkColor: '#3FCF8E',
+    lightColor: '#059669',
+    ring: 'outer',
+    angleDeg: 45,
+    renderIcon: (c, s) => <BrandSvg icon={siSupabase} color={c} size={s} />,
+  },
+  {
+    id: 'firebase',
+    name: 'Firebase',
+    category: { vi: 'Auth, Push & Realtime BaaS', en: 'Auth, Push & Realtime BaaS' },
+    darkColor: '#FF8A00',
+    lightColor: '#DD2C00',
+    ring: 'outer',
+    angleDeg: 75,
+    renderIcon: (c, s) => <BrandSvg icon={siFirebase} color={c} size={s} />,
+  },
+  {
+    id: 'vercel',
+    name: 'Vercel',
+    category: { vi: 'Triển khai Frontend & Edge', en: 'Frontend & Edge Deployment' },
+    darkColor: '#F3F5F8',
+    lightColor: '#0B1220',
+    ring: 'outer',
+    angleDeg: 105,
+    renderIcon: (c, s) => <BrandSvg icon={siVercel} color={c} size={s} />,
+  },
+  {
+    id: 'cloudflare',
+    name: 'Cloudflare',
+    category: { vi: 'Pages, CDN & Tunnel', en: 'Pages, CDN & Tunnel' },
+    darkColor: '#F38020',
+    lightColor: '#EA580C',
+    ring: 'outer',
+    angleDeg: 135,
+    renderIcon: (c, s) => <BrandSvg icon={siCloudflare} color={c} size={s} />,
+  },
+  {
+    id: 'render',
+    name: 'Render',
+    category: { vi: 'Cloud Hosting cho Backend API', en: 'Backend API Cloud Hosting' },
+    darkColor: '#F3F5F8',
+    lightColor: '#0B1220',
+    ring: 'outer',
+    angleDeg: 165,
+    renderIcon: (c, s) => <BrandSvg icon={siRender} color={c} size={s} />,
   },
   {
     id: 'figma',
@@ -165,7 +231,7 @@ const TECH_NODES: TechNode[] = [
     darkColor: '#F24E1E',
     lightColor: '#F24E1E',
     ring: 'outer',
-    angleDeg: 112.5,
+    angleDeg: 195,
     renderIcon: (c, s) => <BrandSvg icon={siFigma} color={c} size={s} />,
   },
   {
@@ -175,7 +241,7 @@ const TECH_NODES: TechNode[] = [
     darkColor: '#3B82F6',
     lightColor: '#0052CC',
     ring: 'outer',
-    angleDeg: 157.5,
+    angleDeg: 225,
     renderIcon: (c, s) => <BrandSvg icon={siJira} color={c} size={s} />,
   },
   {
@@ -185,7 +251,7 @@ const TECH_NODES: TechNode[] = [
     darkColor: '#F3F5F8',
     lightColor: '#181717',
     ring: 'outer',
-    angleDeg: 202.5,
+    angleDeg: 255,
     renderIcon: (c, s) => <BrandSvg icon={siGithub} color={c} size={s} />,
   },
 ];
@@ -207,15 +273,15 @@ export function TechStackStage({
       className="visual-stage tech-stage"
       aria-label={
         locale === 'vi'
-          ? 'Kỹ năng và công nghệ sử dụng'
-          : 'Skills and technology stack'
+          ? 'Kỹ năng, công nghệ và nền tảng cloud sử dụng'
+          : 'Skills, technology stack, and cloud platforms'
       }
     >
       <div className="tech-ring tech-ring--outer" aria-hidden="true" />
       <div className="tech-ring tech-ring--inner" aria-hidden="true" />
 
       <div className="tech-core">
-        <span className="tech-core__eyebrow">TECH &amp; WORKFLOW</span>
+        <span className="tech-core__eyebrow">TECH &amp; CLOUD</span>
         <strong className="tech-core__name" style={{ color: activeColor }}>
           {activeNode.name}
         </strong>
@@ -223,7 +289,7 @@ export function TechStackStage({
       </div>
 
       {TECH_NODES.map((node, index) => {
-        const radiusPct = node.ring === 'inner' ? 27.5 : 41.5;
+        const radiusPct = node.ring === 'inner' ? 27.5 : 42.5;
         const rad = (node.angleDeg * Math.PI) / 180;
         const leftPct = 50 + Math.cos(rad) * radiusPct;
         const topPct = 50 + Math.sin(rad) * radiusPct;
@@ -259,7 +325,7 @@ export function TechStackStage({
             whileTap={reducedMotion ? undefined : { scale: 0.94 }}
             transition={{
               duration: reducedMotion ? 0.01 : 0.35,
-              delay: reducedMotion ? 0 : index * 0.035,
+              delay: reducedMotion ? 0 : index * 0.028,
             }}
             onMouseEnter={() => setActiveId(node.id)}
             onFocus={() => setActiveId(node.id)}
@@ -267,16 +333,10 @@ export function TechStackStage({
             aria-label={`${node.name}: ${node.category[locale]}`}
             title={node.name}
           >
-            {node.renderIcon(nodeColor, node.ring === 'inner' ? 29 : 26)}
+            {node.renderIcon(nodeColor, node.ring === 'inner' ? 27 : 24)}
           </motion.button>
         );
       })}
-
-      <div className="tech-stage__hint" aria-hidden="true">
-        {locale === 'vi'
-          ? 'Chạm hoặc di chuột vào icon để xem kỹ năng'
-          : 'Hover or tap an icon to inspect stack'}
-      </div>
     </div>
   );
 }
