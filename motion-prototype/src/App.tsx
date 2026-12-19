@@ -53,11 +53,11 @@ function isLabRouteActive(): boolean {
 
 export function App() {
   const env = useMotionEnvironment();
-  const [locale, setLocale] = useState<Locale>('vi');
+  const [locale, setLocale] = useState<Locale>('en');
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    if (typeof window === 'undefined') return 'dark';
-    const saved = window.localStorage.getItem('cmt-theme');
-    return saved === 'light' ? 'light' : 'dark';
+    if (typeof window === 'undefined') return 'light';
+    const saved = window.localStorage.getItem('cmt-theme-v2');
+    return saved === 'dark' ? 'dark' : 'light';
   });
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -69,7 +69,7 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem('cmt-theme', theme);
+    window.localStorage.setItem('cmt-theme-v2', theme);
   }, [theme]);
 
   useEffect(() => {
