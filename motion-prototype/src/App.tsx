@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDown,
   ArrowUp,
@@ -454,6 +455,17 @@ export function App() {
     );
   }
 
+  const mobileBrandLabel =
+    !env.isMobileViewport || activeSection === 'top'
+      ? OWNER_PROFILE.fullName
+      : activeSection === 'about'
+      ? UI_COPY.nav.about[locale]
+      : activeSection === 'works'
+      ? UI_COPY.nav.works[locale]
+      : UI_COPY.nav.contact[locale];
+
+  const isMobileSectionLabel = env.isMobileViewport && activeSection !== 'top';
+
   return (
     <div ref={pageRef}>
       {/* Multi-layered Architectural & Aurora Backdrop */}
@@ -471,12 +483,35 @@ export function App() {
         <div className="telemetry-grain" />
       </div>
 
-      {/* Clean Sticky Header */}
+      {/* Clean Sticky / Mobile-Fixed Header */}
       <header className="site-header">
         <div className="container header-inner">
-          <a href="#top" className="brand-mark">
+          <a
+            href="#top"
+            className={`brand-mark${isMobileSectionLabel ? ' brand-mark--section' : ''}`}
+            onClick={(e) => {
+              e.preventDefault();
+              handleScrollTop();
+            }}
+          >
             <span className="brand-dot" />
-            <span>{OWNER_PROFILE.fullName}</span>
+            <span className="brand-label-slot">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={mobileBrandLabel}
+                  className="brand-label-text"
+                  initial={env.effectiveReducedMotion ? false : { y: 12, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={env.effectiveReducedMotion ? undefined : { y: -12, opacity: 0 }}
+                  transition={{
+                    duration: env.effectiveReducedMotion ? 0.01 : 0.22,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  {mobileBrandLabel}
+                </motion.span>
+              </AnimatePresence>
+            </span>
           </a>
 
           <AnimatedHeaderNav

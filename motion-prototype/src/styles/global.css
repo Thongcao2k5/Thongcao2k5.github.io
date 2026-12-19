@@ -534,6 +534,29 @@ a:focus-visible {
   border-radius: 50%;
   background: var(--accent-emerald);
   box-shadow: 0 0 12px var(--accent-emerald);
+  flex-shrink: 0;
+  transition: background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.brand-label-slot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.brand-label-text {
+  display: inline-block;
+}
+
+.brand-mark--section {
+  color: var(--accent-cyan);
+}
+
+.brand-mark--section .brand-dot {
+  background: var(--accent-cyan);
+  box-shadow: 0 0 12px var(--accent-cyan);
 }
 
 .view-switcher {
@@ -1582,6 +1605,7 @@ a:focus-visible {
 .section-block {
   padding: 72px 0;
   border-top: 1px solid var(--border-subtle);
+  scroll-margin-top: calc(var(--header-h) + 8px);
   contain: layout style;
 }
 
@@ -2860,6 +2884,7 @@ a:focus-visible {
 /* Site Footer & Contact CTA */
 .site-footer {
   padding: 36px 0 44px;
+  scroll-margin-top: calc(var(--header-h) + 8px);
   display: flex;
   flex-direction: column;
   gap: 40px;
@@ -3251,10 +3276,24 @@ a:focus-visible {
     height: 18px;
   }
 
-  /* Performance optimizations for smooth 60fps mobile scroll */
+  /* Fixed mobile header + 60fps scroll optimizations */
   .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    background: var(--bg-surface);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+  }
+
+  main#top {
+    padding-top: var(--header-h);
+  }
+
+  .header-nav {
+    display: none;
   }
 
   .telemetry-grain {
@@ -3279,7 +3318,7 @@ a:focus-visible {
   }
 
   .brand-mark {
-    font-size: 12px;
+    font-size: 13px;
     gap: 8px;
     white-space: nowrap;
   }
