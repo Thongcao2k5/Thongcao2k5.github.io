@@ -18,6 +18,11 @@ import {
 import { AnimatedHeadline } from './components/AnimatedHeadline';
 import { CvPreviewModal } from './components/CvPreviewModal';
 import {
+  AnimatedHeaderNav,
+  AnimatedLanguageSwitcher,
+  LanguageWarpOverlay,
+} from './components/HeaderMotionControls';
+import {
   ExternalLinkModal,
   type PendingExternalLink,
 } from './components/ExternalLinkModal';
@@ -96,14 +101,34 @@ export function App() {
   const [isCvModalOpen, setIsCvModalOpen] = useState(false);
   const [linkedinNotice, setLinkedinNotice] = useState(false);
   const [activeSection, setActiveSection] = useState<SectionId>('top');
+  const [langSwitchTick, setLangSwitchTick] = useState(0);
+  const [isLangShifting, setIsLangShifting] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [pendingExternal, setPendingExternal] =
     useState<PendingExternalLink | null>(null);
   const [isLabMode, setIsLabMode] = useState<boolean>(() => isLabRouteActive());
   const pageRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
+  const navLockUntilRef = useRef<number>(0);
 
-  const scrollHub = useScrollProgressController(setActiveSection);
+  const handleScrollSectionChange = useCallback((section: SectionId) => {
+    if (Date.now() < navLockUntilRef.current) return;
+    setActiveSection(section);
+  }, []);
+
+  const scrollHub = useScrollProgressController(handleScrollSectionChange);
+
+  const handleLocaleChange = useCallback(
+    (next: Locale) => {
+      if (next === locale) return;
+      setLocale(next);
+      if (env.effectiveReducedMotion) return;
+      setLangSwitchTick((t) => t + 1);
+      setIsLangShifting(true);
+      window.setTimeout(() => setIsLangShifting(false), 320);
+    },
+    [locale, env.effectiveReducedMotion]
+  );
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -378,7 +403,11 @@ export function App() {
   };
 
   const scrollToSection = useCallback(
-    (id: string) => {
+    (id: SectionId | string) => {
+      if (id === 'top' || id === 'about' || id === 'works' || id === 'contact') {
+        navLockUntilRef.current = Date.now() + 680;
+        setActiveSection(id);
+      }
       if (id === 'top') {
         if (lenisRef.current) {
           lenisRef.current.scrollTo(0, { immediate: env.effectiveReducedMotion });
@@ -450,50 +479,27 @@ export function App() {
             <span>{OWNER_PROFILE.fullName}</span>
           </a>
 
-          <nav className="header-nav" aria-label="Primary navigation">
-            <button
-              type="button"
-              className={`header-nav__link${activeSection === 'about' ? ' is-active' : ''}`}
-              onClick={() => scrollToSection('about')}
-            >
-              {UI_COPY.nav.about[locale]}
-            </button>
-            <button
-              type="button"
-              className={`header-nav__link${activeSection === 'works' ? ' is-active' : ''}`}
-              onClick={() => scrollToSection('works')}
-            >
-              {UI_COPY.nav.works[locale]}
-            </button>
-            <button
-              type="button"
-              className={`header-nav__link${activeSection === 'contact' ? ' is-active' : ''}`}
-              onClick={() => scrollToSection('contact')}
-            >
-              {UI_COPY.nav.contact[locale]}
-            </button>
-          </nav>
+          <AnimatedHeaderNav
+            items={[
+              { id: 'about', index: '02', label: UI_COPY.nav.about[locale] },
+              { id: 'works', index: '03', label: UI_COPY.nav.works[locale] },
+              { id: 'contact', index: '04', label: UI_COPY.nav.contact[locale] },
+            ]}
+            activeSection={activeSection}
+            reducedMotion={env.effectiveReducedMotion}
+            onSelect={(id) => scrollToSection(id)}
+          />
 
           <div className="header-actions">
             <div className="header-meta">
               <span>{OWNER_PROFILE.location[locale]}</span>
             </div>
 
-            <div className="lang-switcher" role="group" aria-label="Language switch">
-              {(['vi', 'en'] as const).map((lang) => (
-                <button
-                  key={lang}
-                  type="button"
-                  className={`lang-switcher__btn ${
-                    locale === lang ? 'lang-switcher__btn--active' : ''
-                  }`}
-                  aria-pressed={locale === lang}
-                  onClick={() => setLocale(lang)}
-                >
-                  {lang.toUpperCase()}
-                </button>
-              ))}
-            </div>
+            <AnimatedLanguageSwitcher
+              locale={locale}
+              reducedMotion={env.effectiveReducedMotion}
+              onChangeLocale={handleLocaleChange}
+            />
 
             <ThemeToggle
               theme={theme}
@@ -515,7 +521,7 @@ export function App() {
         />
       </header>
 
-      <main id="top" className="container">
+      <main id="top" className={`container${isLangShifting ? ' is-lang-shifting' : ''}`}>
         {/* 01. HERO */}
         <section className="hero-section">
           <div>
@@ -956,6 +962,12 @@ export function App() {
         reducedMotion={env.effectiveReducedMotion}
         onClose={() => setIsCvModalOpen(false)}
         onOpenExternal={requestExternalUrl}
+      />
+
+      <LanguageWarpOverlay
+        switchTick={langSwitchTick}
+        locale={locale}
+        reducedMotion={env.effectiveReducedMotion}
       />
 
       <ExternalLinkModal
