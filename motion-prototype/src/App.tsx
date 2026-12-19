@@ -81,6 +81,7 @@ function LinkedInMark({ size = 15 }: { size?: number }) {
 }
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 function isLabRouteActive(): boolean {
   if (typeof window === 'undefined') return false;
@@ -232,6 +233,9 @@ export function App() {
         return;
       }
 
+      const triggerStart = env.isMobileViewport ? 'top 96%' : 'top 88%';
+      const headStart = env.isMobileViewport ? 'top 95%' : 'top 87%';
+
       heads.forEach((head) => {
         const kicker = head.querySelector('.scroll-kicker');
         const title = head.querySelector('.scroll-title');
@@ -240,7 +244,7 @@ export function App() {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: head,
-            start: 'top 87%',
+            start: headStart,
             once: true,
           },
         });
@@ -280,13 +284,17 @@ export function App() {
         }
       });
 
-      const animateTechCardGroup = (items: HTMLElement[], cols: number) => {
+      const animateTechCardGroup = (
+        items: HTMLElement[],
+        cols: number,
+        sharedTrigger?: HTMLElement | null
+      ) => {
         items.forEach((item, idx) => {
           const innerItems = item.querySelectorAll('.tech-stagger');
           const tl = gsap.timeline({
             scrollTrigger: {
-              trigger: item,
-              start: 'top 88%',
+              trigger: sharedTrigger ?? item,
+              start: triggerStart,
               once: true,
               onEnter: () => item.classList.add('is-revealed'),
             },
@@ -295,16 +303,16 @@ export function App() {
           tl.fromTo(
             item,
             {
-              y: env.isMobileViewport ? 16 : 28,
-              scale: env.isMobileViewport ? 0.985 : 0.97,
+              y: env.isMobileViewport ? 14 : 28,
+              scale: env.isMobileViewport ? 0.99 : 0.97,
               opacity: 0,
             },
             {
               y: 0,
               scale: 1,
               opacity: 1,
-              duration: env.isMobileViewport ? 0.42 : 0.56,
-              delay: env.isMobileViewport ? 0 : (idx % cols) * 0.08,
+              duration: env.isMobileViewport ? 0.38 : 0.56,
+              delay: env.isMobileViewport ? Math.min(idx * 0.05, 0.12) : (idx % cols) * 0.08,
               ease: 'power3.out',
             }
           );
@@ -316,19 +324,21 @@ export function App() {
               {
                 y: 0,
                 opacity: 1,
-                duration: 0.36,
-                stagger: 0.045,
+                duration: 0.34,
+                stagger: 0.04,
                 ease: 'power2.out',
               },
-              '-=0.34'
+              '-=0.3'
             );
           }
         });
       };
 
+      const worksGridEl = pageRef.current?.querySelector<HTMLElement>('.works-grid');
       animateTechCardGroup(eduCards, 1);
       animateTechCardGroup(panels, 2);
-      animateTechCardGroup(cards, 3);
+      // On mobile horizontal carousel, reveal all 3 cards when .works-grid enters view
+      animateTechCardGroup(cards, 3, env.isMobileViewport ? worksGridEl : null);
 
       if (contactLinks.length > 0) {
         gsap.fromTo(
@@ -338,12 +348,12 @@ export function App() {
             y: 0,
             opacity: 1,
             scale: 1,
-            duration: 0.42,
-            stagger: 0.07,
+            duration: 0.4,
+            stagger: 0.06,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: '#contact',
-              start: 'top 92%',
+              start: env.isMobileViewport ? 'top 97%' : 'top 92%',
               once: true,
             },
           }
@@ -367,7 +377,18 @@ export function App() {
       }
     }, pageRef);
 
-    return () => ctx.revert();
+    // Recalculate ScrollTrigger after web fonts & images settle so mobile never leaves blank gaps
+    const refreshTriggers = () => ScrollTrigger.refresh();
+    window.addEventListener('load', refreshTriggers);
+    const fontReady = document.fonts?.ready?.then(refreshTriggers);
+    const settleTimer = window.setTimeout(refreshTriggers, 700);
+    void fontReady;
+
+    return () => {
+      window.removeEventListener('load', refreshTriggers);
+      window.clearTimeout(settleTimer);
+      ctx.revert();
+    };
   }, [env.effectiveReducedMotion, env.isMobileViewport]);
 
   const requestExternalUrl = useCallback((url: string, label?: string) => {
@@ -467,23 +488,8 @@ export function App() {
   const isMobileSectionLabel = env.isMobileViewport && activeSection !== 'top';
 
   return (
-    <div ref={pageRef}>
-      {/* Multi-layered Architectural & Aurora Backdrop */}
-      <div className="telemetry-backdrop" aria-hidden="true">
-        <div className="telemetry-glow telemetry-glow--primary" data-parallax="48" />
-        <div className="telemetry-glow telemetry-glow--secondary" />
-        <div className="telemetry-glow telemetry-glow--tertiary" />
-        <div className="telemetry-dotmatrix" />
-        <div className="telemetry-horizon" />
-        <div className="telemetry-backdrop__grid">
-          {Array.from({ length: 10 }).map((_, i) => (
-            <div key={i} className="telemetry-backdrop__col" />
-          ))}
-        </div>
-        <div className="telemetry-grain" />
-      </div>
-
-      {/* Clean Sticky / Mobile-Fixed Header */}
+    <>
+      {/* Fixed Header rendered at top level outside pageRef so no ancestor transform/overflow can ever unpin it */}
       <header className="site-header">
         <div className="container header-inner">
           <a
@@ -558,6 +564,22 @@ export function App() {
           onTriggerSpark={scrollHub.triggerSparkAtRatio}
         />
       </header>
+
+      <div ref={pageRef} className="page-shell">
+        {/* Multi-layered Architectural & Aurora Backdrop */}
+        <div className="telemetry-backdrop" aria-hidden="true">
+          <div className="telemetry-glow telemetry-glow--primary" data-parallax="48" />
+          <div className="telemetry-glow telemetry-glow--secondary" />
+          <div className="telemetry-glow telemetry-glow--tertiary" />
+          <div className="telemetry-dotmatrix" />
+          <div className="telemetry-horizon" />
+          <div className="telemetry-backdrop__grid">
+            {Array.from({ length: 10 }).map((_, i) => (
+              <div key={i} className="telemetry-backdrop__col" />
+            ))}
+          </div>
+          <div className="telemetry-grain" />
+        </div>
 
       <main id="top" className={`container${isLangShifting ? ' is-lang-shifting' : ''}`}>
         {/* 01. HERO */}
@@ -1015,7 +1037,8 @@ export function App() {
         onCancel={() => setPendingExternal(null)}
         onConfirm={confirmExternalUrl}
       />
-    </div>
+      </div>
+    </>
   );
 }
 
