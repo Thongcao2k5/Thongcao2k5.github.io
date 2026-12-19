@@ -68,6 +68,21 @@ export function AnimatedHeadline({
   return (
     <div>
       <div className="hero-identity-row">
+        <div
+          className="image-profile"
+          aria-label={avatarUrl ? fullName : 'Profile image placeholder'}
+        >
+          {avatarUrl ? (
+            <img
+              src={avatarUrl}
+              alt={fullName}
+              className="image-profile__img"
+              loading="eager"
+              decoding="async"
+            />
+          ) : null}
+        </div>
+
         <div className="hero-name-col">
           <ParticleTextReveal
             text={fullName}
@@ -85,21 +100,6 @@ export function AnimatedHeadline({
             isMobile={isMobile}
             reducedMotion={reducedMotion}
           />
-        </div>
-
-        <div
-          className="image-profile"
-          aria-label={avatarUrl ? fullName : 'Profile image placeholder'}
-        >
-          {avatarUrl ? (
-            <img
-              src={avatarUrl}
-              alt={fullName}
-              className="image-profile__img"
-              loading="eager"
-              decoding="async"
-            />
-          ) : null}
         </div>
       </div>
 
