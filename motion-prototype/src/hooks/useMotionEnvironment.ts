@@ -24,7 +24,7 @@ function detectWebGLSupport(): boolean {
 
 export function useMotionEnvironment(): MotionEnvironment {
   const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth <= 768 : false
+    typeof window !== 'undefined' ? window.innerWidth <= 767 : false
   );
   const [isTouchDevice, setIsTouchDevice] = useState<boolean>(() =>
     typeof window !== 'undefined'
@@ -40,7 +40,7 @@ export function useMotionEnvironment(): MotionEnvironment {
   const webglSupported = useMemo(() => detectWebGLSupport(), []);
 
   useEffect(() => {
-    const mobileMq = window.matchMedia('(max-width: 768px)');
+    const mobileMq = window.matchMedia('(max-width: 767px)');
     const touchMq = window.matchMedia('(pointer: coarse)');
     const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
