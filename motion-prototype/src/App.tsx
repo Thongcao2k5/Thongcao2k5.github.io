@@ -322,14 +322,19 @@ export function App() {
 
   return (
     <div ref={pageRef}>
-      {/* Architectural 10-column Grid Backdrop */}
+      {/* Multi-layered Architectural & Aurora Backdrop */}
       <div className="telemetry-backdrop" aria-hidden="true">
-        <div className="telemetry-glow" data-parallax="48" />
+        <div className="telemetry-glow telemetry-glow--primary" data-parallax="48" />
+        <div className="telemetry-glow telemetry-glow--secondary" />
+        <div className="telemetry-glow telemetry-glow--tertiary" />
+        <div className="telemetry-dotmatrix" />
+        <div className="telemetry-horizon" />
         <div className="telemetry-backdrop__grid">
           {Array.from({ length: 10 }).map((_, i) => (
             <div key={i} className="telemetry-backdrop__col" />
           ))}
         </div>
+        <div className="telemetry-grain" />
       </div>
 
       {/* Clean Sticky Header */}
