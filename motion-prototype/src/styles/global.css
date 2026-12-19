@@ -724,6 +724,23 @@ a:focus-visible {
 }
 
 /* Tech Stack Constellation inside .visual-stage */
+.tech-sun-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 170px;
+  height: 170px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--glow-a) 0%,
+    var(--glow-b) 55%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+
 .tech-ring {
   position: absolute;
   left: 50%;
@@ -744,7 +761,7 @@ a:focus-visible {
   width: 85%;
   height: 85%;
   opacity: 0.72;
-  animation: techRingSpinReverse 48s linear infinite;
+  animation: techRingSpinReverse 62s linear infinite;
 }
 
 @keyframes techRingSpin {
@@ -765,9 +782,84 @@ a:focus-visible {
   }
 }
 
+/* Planetary orbit carriers & counter-rotating icon containers */
+.tech-orbit-carrier {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.tech-orbit-carrier--inner {
+  z-index: 3;
+  animation: orbitSpin 36s linear infinite;
+}
+
+.tech-orbit-carrier--outer {
+  z-index: 2;
+  animation: orbitSpin 62s linear infinite;
+}
+
+.tech-orbit-slot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.tech-orbit-upright {
+  will-change: transform;
+  pointer-events: none;
+}
+
+.tech-orbit-upright--inner {
+  animation: orbitCounterSpin 36s linear infinite;
+}
+
+.tech-orbit-upright--outer {
+  animation: orbitCounterSpin 62s linear infinite;
+}
+
+@keyframes orbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitCounterSpin {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tech-stage:hover .tech-orbit-carrier,
+  .tech-stage:hover .tech-orbit-upright,
+  .tech-stage:hover .tech-ring {
+    animation-play-state: paused;
+  }
+}
+
+.tech-stage:focus-within .tech-orbit-carrier,
+.tech-stage:focus-within .tech-orbit-upright,
+.tech-stage:focus-within .tech-ring {
+  animation-play-state: paused;
+}
+
+.tech-stage--reduced .tech-orbit-carrier,
+.tech-stage--reduced .tech-orbit-upright,
+.tech-stage--reduced .tech-ring {
+  animation: none !important;
+}
+
 .tech-core {
   position: relative;
-  z-index: 2;
+  z-index: 4;
   width: 132px;
   min-height: 92px;
   padding: 12px 10px;
@@ -803,8 +895,8 @@ a:focus-visible {
 }
 
 .tech-orbit-node {
-  position: absolute;
-  z-index: 3;
+  position: relative;
+  pointer-events: auto;
   width: 54px;
   height: 54px;
   border-radius: 15px;

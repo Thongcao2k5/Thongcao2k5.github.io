@@ -256,6 +256,9 @@ const TECH_NODES: TechNode[] = [
   },
 ];
 
+const INNER_NODES = TECH_NODES.filter((n) => n.ring === 'inner');
+const OUTER_NODES = TECH_NODES.filter((n) => n.ring === 'outer');
+
 export function TechStackStage({
   locale,
   theme,
@@ -268,15 +271,82 @@ export function TechStackStage({
   const isLight = theme === 'light';
   const activeColor = isLight ? activeNode.lightColor : activeNode.darkColor;
 
+  const renderOrbitGroup = (nodes: TechNode[], ring: 'inner' | 'outer') => {
+    const radiusPct = ring === 'inner' ? 27.5 : 42.5;
+    const baseOffset = ring === 'inner' ? 0 : INNER_NODES.length;
+
+    return (
+      <div
+        className={`tech-orbit-carrier tech-orbit-carrier--${ring}`}
+        aria-hidden="false"
+      >
+        {nodes.map((node, idx) => {
+          const rad = (node.angleDeg * Math.PI) / 180;
+          const leftPct = 50 + Math.cos(rad) * radiusPct;
+          const topPct = 50 + Math.sin(rad) * radiusPct;
+          const isActive = node.id === activeNode.id;
+          const nodeColor = isLight ? node.lightColor : node.darkColor;
+
+          return (
+            <div
+              key={node.id}
+              className="tech-orbit-slot"
+              style={{ left: `${leftPct}%`, top: `${topPct}%` }}
+            >
+              <div className={`tech-orbit-upright tech-orbit-upright--${ring}`}>
+                <motion.button
+                  type="button"
+                  className={`tech-orbit-node tech-orbit-node--${ring} ${
+                    isActive ? 'tech-orbit-node--active' : ''
+                  }`}
+                  style={{
+                    borderColor: isActive ? nodeColor : undefined,
+                    boxShadow: isActive
+                      ? `0 0 0 3px ${nodeColor}26, var(--card-shadow)`
+                      : undefined,
+                  }}
+                  initial={
+                    reducedMotion
+                      ? { opacity: 1, scale: 1 }
+                      : { opacity: 0, scale: 0.6 }
+                  }
+                  animate={{
+                    opacity: 1,
+                    scale: isActive ? 1.12 : 1,
+                  }}
+                  whileTap={reducedMotion ? undefined : { scale: 0.94 }}
+                  transition={{
+                    duration: reducedMotion ? 0.01 : 0.35,
+                    delay: reducedMotion ? 0 : (baseOffset + idx) * 0.025,
+                  }}
+                  onMouseEnter={() => setActiveId(node.id)}
+                  onFocus={() => setActiveId(node.id)}
+                  onClick={() => setActiveId(node.id)}
+                  aria-label={`${node.name}: ${node.category[locale]}`}
+                  title={node.name}
+                >
+                  {node.renderIcon(nodeColor, ring === 'inner' ? 27 : 24)}
+                </motion.button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
   return (
     <div
-      className="visual-stage tech-stage"
+      className={`visual-stage tech-stage ${
+        reducedMotion ? 'tech-stage--reduced' : ''
+      }`}
       aria-label={
         locale === 'vi'
           ? 'Kỹ năng, công nghệ và nền tảng cloud sử dụng'
           : 'Skills, technology stack, and cloud platforms'
       }
     >
+      <div className="tech-sun-halo" aria-hidden="true" />
       <div className="tech-ring tech-ring--outer" aria-hidden="true" />
       <div className="tech-ring tech-ring--inner" aria-hidden="true" />
 
@@ -288,55 +358,8 @@ export function TechStackStage({
         <span className="tech-core__desc">{activeNode.category[locale]}</span>
       </div>
 
-      {TECH_NODES.map((node, index) => {
-        const radiusPct = node.ring === 'inner' ? 27.5 : 42.5;
-        const rad = (node.angleDeg * Math.PI) / 180;
-        const leftPct = 50 + Math.cos(rad) * radiusPct;
-        const topPct = 50 + Math.sin(rad) * radiusPct;
-        const isActive = node.id === activeNode.id;
-        const nodeColor = isLight ? node.lightColor : node.darkColor;
-
-        return (
-          <motion.button
-            key={node.id}
-            type="button"
-            className={`tech-orbit-node tech-orbit-node--${node.ring} ${
-              isActive ? 'tech-orbit-node--active' : ''
-            }`}
-            style={{
-              left: `${leftPct}%`,
-              top: `${topPct}%`,
-              borderColor: isActive ? nodeColor : undefined,
-              boxShadow: isActive
-                ? `0 0 0 3px ${nodeColor}26, var(--card-shadow)`
-                : undefined,
-            }}
-            initial={
-              reducedMotion
-                ? { x: '-50%', y: '-50%', opacity: 1, scale: 1 }
-                : { x: '-50%', y: '-50%', opacity: 0, scale: 0.6 }
-            }
-            animate={{
-              x: '-50%',
-              y: '-50%',
-              opacity: 1,
-              scale: isActive ? 1.12 : 1,
-            }}
-            whileTap={reducedMotion ? undefined : { scale: 0.94 }}
-            transition={{
-              duration: reducedMotion ? 0.01 : 0.35,
-              delay: reducedMotion ? 0 : index * 0.028,
-            }}
-            onMouseEnter={() => setActiveId(node.id)}
-            onFocus={() => setActiveId(node.id)}
-            onClick={() => setActiveId(node.id)}
-            aria-label={`${node.name}: ${node.category[locale]}`}
-            title={node.name}
-          >
-            {node.renderIcon(nodeColor, node.ring === 'inner' ? 27 : 24)}
-          </motion.button>
-        );
-      })}
+      {renderOrbitGroup(INNER_NODES, 'inner')}
+      {renderOrbitGroup(OUTER_NODES, 'outer')}
     </div>
   );
 }
