@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import type { Locale } from '../data/profileData';
 
@@ -23,6 +23,16 @@ const RING_STROKE = 2.5;
 const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
+const SPARK_EMBERS = [
+  { id: 'e1', tx: '-26px', ty: '24px', rot: '-42deg', delay: '0ms', color: '#38bdf8' },
+  { id: 'e2', tx: '28px', ty: '22px', rot: '38deg', delay: '18ms', color: '#fde047' },
+  { id: 'e3', tx: '-14px', ty: '36px', rot: '-68deg', delay: '32ms', color: '#ffffff' },
+  { id: 'e4', tx: '16px', ty: '34px', rot: '64deg', delay: '12ms', color: '#34d399' },
+  { id: 'e5', tx: '-34px', ty: '10px', rot: '-16deg', delay: '26ms', color: '#fbbf24' },
+  { id: 'e6', tx: '35px', ty: '11px', rot: '18deg', delay: '8ms', color: '#22d3ee' },
+  { id: 'e7', tx: '3px', ty: '40px', rot: '86deg', delay: '40ms', color: '#a78bfa' },
+];
+
 export function useScrollProgressController(
   onActiveSectionChange?: (section: SectionId) => void
 ) {
@@ -39,16 +49,37 @@ export function useScrollProgressController(
     { id: 'works', ratio: 0.62 },
     { id: 'contact', ratio: 0.96 },
   ]);
-  const [passedCount, setPassedCount] = useState(1);
+  const [hitIds, setHitIds] = useState<Record<SectionId, boolean>>({
+    top: true,
+    about: false,
+    works: false,
+    contact: false,
+  });
+  const [sparkTicks, setSparkTicks] = useState<Record<SectionId, number>>({
+    top: 0,
+    about: 0,
+    works: 0,
+    contact: 0,
+  });
 
   const lastSectionRef = useRef<SectionId>('top');
   const lastShowRef = useRef(false);
-  const lastPassedRef = useRef(1);
+  const hitIdsRef = useRef<Record<SectionId, boolean>>({
+    top: true,
+    about: false,
+    works: false,
+    contact: false,
+  });
+  const initializedRef = useRef(false);
   const milestonesRef = useRef<Milestone[]>(milestones);
 
   useEffect(() => {
     milestonesRef.current = milestones;
   }, [milestones]);
+
+  const triggerSpark = useCallback((id: SectionId) => {
+    setSparkTicks((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + 1 }));
+  }, []);
 
   useEffect(() => {
     let rafId = 0;
@@ -66,7 +97,7 @@ export function useScrollProgressController(
         const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 96);
         return {
           id,
-          ratio: Math.min(0.985, Math.max(0.05, top / maxScroll)),
+          ratio: Math.min(0.975, Math.max(0.08, top / maxScroll)),
         };
       });
       milestonesRef.current = next;
@@ -111,25 +142,57 @@ export function useScrollProgressController(
         setShowBackToTop(shouldShow);
       }
 
-      // 5. Determine active section & passed milestones
+      // 5. Determine active section (for header nav) & exact physical dot contact (for sparks)
       const currentMilestones = milestonesRef.current;
-      let passed = 1;
       let active: SectionId = 'top';
+      const nextHit: Record<SectionId, boolean> = { ...hitIdsRef.current };
+      let hitChanged = false;
+      const newlyTriggered: SectionId[] = [];
+
       for (let i = 0; i < currentMilestones.length; i++) {
-        if (progress + 0.04 >= currentMilestones[i].ratio) {
-          passed = i + 1;
-          active = currentMilestones[i].id;
+        const m = currentMilestones[i];
+        if (progress + 0.04 >= m.ratio) {
+          active = m.id;
+        }
+        if (i === 0) continue;
+
+        const wasHit = hitIdsRef.current[m.id];
+        // Exact visual touch with hysteresis to avoid micro-jitter retriggers
+        if (!wasHit && progress >= m.ratio - 0.004) {
+          nextHit[m.id] = true;
+          hitChanged = true;
+          if (initializedRef.current) {
+            newlyTriggered.push(m.id);
+          }
+        } else if (wasHit && progress < m.ratio - 0.018) {
+          nextHit[m.id] = false;
+          hitChanged = true;
         }
       }
+
       if (progress >= 0.96) {
         active = 'contact';
-        passed = currentMilestones.length;
       }
 
-      if (passed !== lastPassedRef.current) {
-        lastPassedRef.current = passed;
-        setPassedCount(passed);
+      if (!initializedRef.current) {
+        initializedRef.current = true;
       }
+
+      if (hitChanged) {
+        hitIdsRef.current = nextHit;
+        setHitIds(nextHit);
+      }
+
+      if (newlyTriggered.length > 0) {
+        setSparkTicks((prev) => {
+          const updated = { ...prev };
+          newlyTriggered.forEach((id) => {
+            updated[id] = (updated[id] ?? 0) + 1;
+          });
+          return updated;
+        });
+      }
+
       if (active !== lastSectionRef.current) {
         lastSectionRef.current = active;
         onActiveSectionChange?.(active);
@@ -173,8 +236,67 @@ export function useScrollProgressController(
     pctRef,
     showBackToTop,
     milestones,
-    passedCount,
+    hitIds,
+    sparkTicks,
+    triggerSpark,
   };
+}
+
+function ElectricSparkBurst({ sparkKey }: { sparkKey: number }) {
+  return (
+    <span
+      key={sparkKey}
+      className="rail-spark-burst"
+      aria-hidden="true"
+    >
+      {/* Hot plasma flash core & mechanical EMP shockwave ring */}
+      <span className="rail-spark-flash" />
+      <span className="rail-spark-ring" />
+
+      {/* High-voltage jagged SVG electric arcs */}
+      <svg
+        className="rail-spark-bolts"
+        width="84"
+        height="64"
+        viewBox="0 0 84 64"
+        fill="none"
+      >
+        <path
+          className="rail-bolt rail-bolt--1"
+          d="M42 14 L35 20 L38 24 L27 33 L30 37 L20 46"
+        />
+        <path
+          className="rail-bolt rail-bolt--2"
+          d="M42 14 L50 19 L46 25 L58 31 L54 37 L65 45"
+        />
+        <path
+          className="rail-bolt rail-bolt--3"
+          d="M42 14 L40 24 L45 29 L40 42 L44 52"
+        />
+        <path
+          className="rail-bolt rail-bolt--4"
+          d="M42 14 L30 11 L24 6 M42 14 L54 11 L61 6"
+        />
+      </svg>
+
+      {/* Flying mechanical welding/contact sparks */}
+      {SPARK_EMBERS.map((ember) => (
+        <span
+          key={ember.id}
+          className="rail-spark-ember"
+          style={
+            {
+              '--sx': ember.tx,
+              '--sy': ember.ty,
+              '--srot': ember.rot,
+              '--sdelay': ember.delay,
+              '--scolor': ember.color,
+            } as React.CSSProperties
+          }
+        />
+      ))}
+    </span>
+  );
 }
 
 export function HeaderProgressRail({
@@ -182,19 +304,23 @@ export function HeaderProgressRail({
   cometRef,
   trackRef,
   milestones,
-  passedCount,
+  hitIds,
+  sparkTicks,
   reducedMotion,
   locale,
   onJumpSection,
+  onTriggerSpark,
 }: {
   fillRef: React.RefObject<HTMLDivElement | null>;
   cometRef: React.RefObject<HTMLDivElement | null>;
   trackRef: React.RefObject<HTMLDivElement | null>;
   milestones: Milestone[];
-  passedCount: number;
+  hitIds: Record<SectionId, boolean>;
+  sparkTicks: Record<SectionId, number>;
   reducedMotion: boolean;
   locale: Locale;
   onJumpSection: (id: SectionId) => void;
+  onTriggerSpark: (id: SectionId) => void;
 }) {
   const labels: Record<SectionId, string> = {
     top: locale === 'vi' ? 'Đầu trang' : 'Top',
@@ -213,18 +339,26 @@ export function HeaderProgressRail({
       <div ref={fillRef} className="scroll-rail__fill" />
       <div ref={cometRef} className="scroll-rail__comet" aria-hidden="true" />
 
-      {milestones.slice(1).map((m, i) => {
-        const isPassed = passedCount >= i + 2;
+      {milestones.slice(1).map((m) => {
+        const isPassed = Boolean(hitIds[m.id]);
+        const sparkKey = sparkTicks[m.id] ?? 0;
         return (
           <button
             key={m.id}
             type="button"
             className={`scroll-rail__tick${isPassed ? ' is-passed' : ''}`}
             style={{ left: `${m.ratio * 100}%` }}
-            onClick={() => onJumpSection(m.id)}
+            onClick={() => {
+              if (!reducedMotion) onTriggerSpark(m.id);
+              onJumpSection(m.id);
+            }}
             title={labels[m.id]}
             aria-label={labels[m.id]}
-          />
+          >
+            {sparkKey > 0 && !reducedMotion && (
+              <ElectricSparkBurst sparkKey={sparkKey} />
+            )}
+          </button>
         );
       })}
     </div>

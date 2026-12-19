@@ -514,10 +514,12 @@ export function App() {
           cometRef={scrollHub.cometRef}
           trackRef={scrollHub.trackRef}
           milestones={scrollHub.milestones}
-          passedCount={scrollHub.passedCount}
+          hitIds={scrollHub.hitIds}
+          sparkTicks={scrollHub.sparkTicks}
           reducedMotion={env.effectiveReducedMotion}
           locale={locale}
           onJumpSection={scrollToSection}
+          onTriggerSpark={scrollHub.triggerSpark}
         />
       </header>
 
