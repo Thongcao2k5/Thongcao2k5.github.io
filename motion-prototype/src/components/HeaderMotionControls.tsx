@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { Globe, Sparkles } from 'lucide-react';
+import { ArrowUpRight, FileText, Globe, Sparkles } from 'lucide-react';
 import type { Locale } from '../data/profileData';
 import type { SectionId } from './ScrollProgressHub';
 
@@ -284,6 +284,144 @@ export function LanguageWarpOverlay({
             </span>
           </motion.div>
         </div>
+      )}
+    </AnimatePresence>,
+    document.body
+  );
+}
+
+interface MobileQuickNavItem {
+  id: SectionId;
+  index: string;
+  label: string;
+}
+
+interface MobileQuickNavMenuProps {
+  open: boolean;
+  items: MobileQuickNavItem[];
+  activeSection: SectionId;
+  locale: Locale;
+  cvLabel: string;
+  reducedMotion: boolean;
+  onClose: () => void;
+  onSelectSection: (id: SectionId) => void;
+  onOpenCv: () => void;
+}
+
+export function MobileQuickNavMenu({
+  open,
+  items,
+  activeSection,
+  locale,
+  cvLabel,
+  reducedMotion,
+  onClose,
+  onSelectSection,
+  onOpenCv,
+}: MobileQuickNavMenuProps) {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div
+            className="mobile-nav-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reducedMotion ? 0.01 : 0.18 }}
+            onClick={onClose}
+            aria-hidden="true"
+          />
+
+          <motion.nav
+            className="mobile-nav-sheet"
+            role="dialog"
+            aria-label={locale === 'vi' ? 'Điều hướng nhanh' : 'Quick navigation'}
+            initial={
+              reducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: -12, scale: 0.96 }
+            }
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={
+              reducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: -10, scale: 0.97 }
+            }
+            transition={{
+              duration: reducedMotion ? 0.01 : 0.24,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+          >
+            <div className="mobile-nav-sheet__header">
+              <span>
+                {locale === 'vi' ? 'ĐIỀU HƯỚNG NHANH' : 'QUICK NAVIGATION'}
+              </span>
+              <span className="mobile-nav-sheet__hint">01 — 04</span>
+            </div>
+
+            <div className="mobile-nav-sheet__list">
+              {items.map((item, idx) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <motion.button
+                    key={item.id}
+                    type="button"
+                    className={`mobile-nav-item${isActive ? ' is-active' : ''}`}
+                    initial={reducedMotion ? false : { opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{
+                      duration: reducedMotion ? 0.01 : 0.2,
+                      delay: reducedMotion ? 0 : idx * 0.035,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    onClick={() => {
+                      onClose();
+                      onSelectSection(item.id);
+                    }}
+                  >
+                    <span className="mobile-nav-item__left">
+                      <span className="mobile-nav-item__idx">{item.index}</span>
+                      <span className="mobile-nav-item__label">{item.label}</span>
+                    </span>
+                    <span className="mobile-nav-item__right">
+                      {isActive ? (
+                        <span className="mobile-nav-item__dot" />
+                      ) : (
+                        <ArrowUpRight size={15} />
+                      )}
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </div>
+
+            <div className="mobile-nav-sheet__footer">
+              <button
+                type="button"
+                className="mobile-nav-cv-btn"
+                onClick={() => {
+                  onClose();
+                  onOpenCv();
+                }}
+              >
+                <FileText size={15} />
+                <span>{cvLabel}</span>
+              </button>
+            </div>
+          </motion.nav>
+        </>
       )}
     </AnimatePresence>,
     document.body

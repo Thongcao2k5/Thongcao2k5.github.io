@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   Award,
   Check,
+  ChevronDown,
   Copy,
   FileText,
   GraduationCap,
@@ -22,6 +23,7 @@ import {
   AnimatedHeaderNav,
   AnimatedLanguageSwitcher,
   LanguageWarpOverlay,
+  MobileQuickNavMenu,
 } from './components/HeaderMotionControls';
 import {
   ExternalLinkModal,
@@ -101,6 +103,7 @@ export function App() {
   });
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [isCvModalOpen, setIsCvModalOpen] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [linkedinNotice, setLinkedinNotice] = useState(false);
   const [activeSection, setActiveSection] = useState<SectionId>('top');
   const [langSwitchTick, setLangSwitchTick] = useState(0);
@@ -150,6 +153,12 @@ export function App() {
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
+
+  useEffect(() => {
+    if (!env.isMobileViewport && isMobileNavOpen) {
+      setIsMobileNavOpen(false);
+    }
+  }, [env.isMobileViewport, isMobileNavOpen]);
 
   // Lenis Smooth Scroll on Desktop non-reduced-motion only, synced to GSAP ticker
   useEffect(() => {
@@ -492,33 +501,51 @@ export function App() {
       {/* Fixed Header rendered at top level outside pageRef so no ancestor transform/overflow can ever unpin it */}
       <header className="site-header">
         <div className="container header-inner">
-          <a
-            href="#top"
-            className={`brand-mark${isMobileSectionLabel ? ' brand-mark--section' : ''}`}
-            onClick={(e) => {
-              e.preventDefault();
-              handleScrollTop();
-            }}
-          >
-            <span className="brand-dot" />
-            <span className="brand-label-slot">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={mobileBrandLabel}
-                  className="brand-label-text"
-                  initial={env.effectiveReducedMotion ? false : { y: 12, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={env.effectiveReducedMotion ? undefined : { y: -12, opacity: 0 }}
-                  transition={{
-                    duration: env.effectiveReducedMotion ? 0.01 : 0.22,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                >
-                  {mobileBrandLabel}
-                </motion.span>
-              </AnimatePresence>
-            </span>
-          </a>
+          {env.isMobileViewport ? (
+            <button
+              type="button"
+              className={`brand-mark brand-mark--mobile-trigger${
+                isMobileSectionLabel ? ' brand-mark--section' : ''
+              }${isMobileNavOpen ? ' is-open' : ''}`}
+              aria-expanded={isMobileNavOpen}
+              aria-haspopup="dialog"
+              onClick={() => setIsMobileNavOpen((prev) => !prev)}
+            >
+              <span className="brand-dot" />
+              <span className="brand-label-slot">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={mobileBrandLabel}
+                    className="brand-label-text"
+                    initial={env.effectiveReducedMotion ? false : { y: 12, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={env.effectiveReducedMotion ? undefined : { y: -12, opacity: 0 }}
+                    transition={{
+                      duration: env.effectiveReducedMotion ? 0.01 : 0.22,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    {mobileBrandLabel}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+              <ChevronDown size={14} className="brand-chevron" aria-hidden="true" />
+            </button>
+          ) : (
+            <a
+              href="#top"
+              className="brand-mark"
+              onClick={(e) => {
+                e.preventDefault();
+                handleScrollTop();
+              }}
+            >
+              <span className="brand-dot" />
+              <span className="brand-label-slot">
+                <span className="brand-label-text">{OWNER_PROFILE.fullName}</span>
+              </span>
+            </a>
+          )}
 
           <AnimatedHeaderNav
             items={[
@@ -1006,11 +1033,33 @@ export function App() {
         </footer>
       </main>
 
+      <MobileQuickNavMenu
+        open={isMobileNavOpen}
+        items={[
+          { id: 'top', index: '01', label: UI_COPY.contact.homeLink[locale] },
+          { id: 'about', index: '02', label: UI_COPY.nav.about[locale] },
+          { id: 'works', index: '03', label: UI_COPY.nav.works[locale] },
+          { id: 'contact', index: '04', label: UI_COPY.nav.contact[locale] },
+        ]}
+        activeSection={activeSection}
+        locale={locale}
+        cvLabel={UI_COPY.hero.viewCv[locale]}
+        reducedMotion={env.effectiveReducedMotion}
+        onClose={() => setIsMobileNavOpen(false)}
+        onSelectSection={(id) => scrollToSection(id)}
+        onOpenCv={handleOpenCv}
+      />
+
       <BackToTopButton
         ringCircleRef={scrollHub.ringCircleRef}
         pctRef={scrollHub.pctRef}
         visible={scrollHub.showBackToTop}
-        hidden={isDrawerOpen || isCvModalOpen || Boolean(pendingExternal)}
+        hidden={
+          isDrawerOpen ||
+          isCvModalOpen ||
+          isMobileNavOpen ||
+          Boolean(pendingExternal)
+        }
         reducedMotion={env.effectiveReducedMotion}
         locale={locale}
         onScrollTop={handleScrollTop}
