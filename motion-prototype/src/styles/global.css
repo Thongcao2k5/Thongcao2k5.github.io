@@ -197,44 +197,47 @@ a:focus-visible {
 .telemetry-glow {
   position: absolute;
   border-radius: 50%;
-  filter: blur(52px);
   will-change: transform;
 }
 
 .telemetry-glow--primary {
-  top: -190px;
-  right: -110px;
-  width: 700px;
-  height: 700px;
+  top: -210px;
+  right: -130px;
+  width: 760px;
+  height: 760px;
   background: radial-gradient(
     circle,
     var(--glow-a) 0%,
-    var(--glow-b) 48%,
-    transparent 74%
+    var(--glow-b) 36%,
+    transparent 68%
   );
 }
 
 .telemetry-glow--secondary {
   top: 34%;
-  left: -180px;
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, var(--glow-c) 0%, transparent 70%);
-  animation: auroraDrift 18s ease-in-out infinite alternate;
+  left: -200px;
+  width: 660px;
+  height: 660px;
+  background: radial-gradient(
+    circle,
+    var(--glow-c) 0%,
+    transparent 66%
+  );
+  animation: auroraDrift 20s ease-in-out infinite alternate;
 }
 
 .telemetry-glow--tertiary {
-  bottom: -220px;
-  right: 8%;
-  width: 560px;
-  height: 560px;
+  bottom: -240px;
+  right: 6%;
+  width: 620px;
+  height: 620px;
   background: radial-gradient(
     circle,
     var(--glow-b) 0%,
-    var(--glow-a) 40%,
-    transparent 72%
+    var(--glow-a) 35%,
+    transparent 68%
   );
-  animation: auroraDrift 22s ease-in-out infinite alternate-reverse;
+  animation: auroraDrift 24s ease-in-out infinite alternate-reverse;
 }
 
 .telemetry-grain {
@@ -705,6 +708,7 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  max-width: 100%;
   padding: 8px 14px;
   border-radius: 10px;
   background: var(--bg-surface);
@@ -714,6 +718,7 @@ a:focus-visible {
   font-size: 14px;
   color: var(--accent-cyan);
   min-height: 44px;
+  text-align: left;
 }
 
 .replay-btn {
@@ -1048,6 +1053,7 @@ a:focus-visible {
 .section-block {
   padding: 72px 0;
   border-top: 1px solid var(--border-subtle);
+  contain: layout style;
 }
 
 .section-head {
@@ -1576,6 +1582,94 @@ a:focus-visible {
   right: 12px;
 }
 
+/* External Link Confirmation Modal */
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--backdrop-scrim);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overscroll-behavior: contain;
+}
+
+.confirm-modal {
+  width: min(100%, 440px);
+  border-radius: 22px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.confirm-modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.confirm-modal__close {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+}
+
+.confirm-modal__title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.confirm-modal__desc {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.confirm-modal__url-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-tint);
+  word-break: break-all;
+}
+
+.confirm-modal__host {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  margin-bottom: 4px;
+}
+
+.confirm-modal__url {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.confirm-modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
 /* Floating Prototype Control Dock */
 .lab-dock {
   position: fixed;
@@ -1724,6 +1818,25 @@ a:focus-visible {
     padding: 0 16px;
   }
 
+  /* Performance optimizations for smooth 60fps mobile scroll */
+  .site-header {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .telemetry-grain {
+    display: none;
+  }
+
+  .telemetry-glow--secondary,
+  .telemetry-glow--tertiary {
+    animation: none;
+  }
+
+  .section-block {
+    padding: 52px 0;
+  }
+
   .header-meta {
     display: none;
   }
@@ -1770,19 +1883,20 @@ a:focus-visible {
   }
 
   .project-card-slot {
-    flex: 0 0 84%;
+    flex: 0 0 85%;
     scroll-snap-align: start;
   }
 
   .project-card {
     min-height: 300px;
+    padding: 18px;
   }
 
   .project-card__spotlight {
     display: none;
   }
 
-  /* Mobile Drawer slides up as bottom sheet */
+  /* Mobile Drawer slides up as bottom sheet with safe-area padding */
   .drawer-backdrop {
     align-items: flex-end;
   }
@@ -1794,7 +1908,15 @@ a:focus-visible {
     border-left: none;
     border-top: 1px solid var(--border-strong);
     border-radius: 22px 22px 0 0;
-    padding: 22px 18px 28px;
+    padding: 20px 16px max(24px, env(safe-area-inset-bottom));
+  }
+
+  .confirm-modal__actions {
+    flex-direction: column-reverse;
+  }
+
+  .confirm-modal__actions > button {
+    width: 100%;
   }
 
   .lab-dock {
@@ -1806,6 +1928,68 @@ a:focus-visible {
 @media (max-width: 640px) {
   .header-nav {
     display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .role-scramble {
+    font-size: 12.5px;
+    padding: 8px 12px;
+  }
+
+  .hero-actions {
+    gap: 10px;
+  }
+
+  .contact-strip {
+    padding: 44px 0 52px;
+  }
+
+  .contact-links {
+    width: 100%;
+  }
+
+  .contact-links a {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 375px) {
+  .brand-mark {
+    font-size: 11px;
+    gap: 6px;
+  }
+
+  .theme-toggle {
+    width: 54px;
+    height: 32px;
+  }
+
+  .lang-switcher__btn {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+
+  .tech-core {
+    width: 96px;
+    min-height: 70px;
+  }
+
+  .tech-orbit-node {
+    width: 34px;
+    height: 34px;
+  }
+
+  .tech-orbit-node--outer {
+    width: 32px;
+    height: 32px;
+  }
+
+  .tech-orbit-node svg,
+  .tech-orbit-node img {
+    width: 17px;
+    height: 17px;
   }
 }
 

@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { ArrowDown, Check, Copy, Mail, Phone } from 'lucide-react';
 import { AnimatedHeadline } from './components/AnimatedHeadline';
+import {
+  ExternalLinkModal,
+  type PendingExternalLink,
+} from './components/ExternalLinkModal';
 import { MagneticButton } from './components/MagneticButton';
-import { ParticlePreviewScreen } from './components/ParticlePreviewScreen';
 import { ParticleTextReveal } from './components/ParticleTextReveal';
 import { ProjectShowcase } from './components/ProjectShowcase';
 import { TechStackStage } from './components/TechStackStage';
@@ -17,6 +20,12 @@ import {
   type Locale,
 } from './data/profileData';
 import { useMotionEnvironment } from './hooks/useMotionEnvironment';
+
+const ParticlePreviewScreen = lazy(() =>
+  import('./components/ParticlePreviewScreen').then((m) => ({
+    default: m.ParticlePreviewScreen,
+  }))
+);
 
 function GithubMark({ size = 15 }: { size?: number }) {
   return (
@@ -52,6 +61,8 @@ export function App() {
   });
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [pendingExternal, setPendingExternal] =
+    useState<PendingExternalLink | null>(null);
   const [isLabMode, setIsLabMode] = useState<boolean>(() => isLabRouteActive());
   const pageRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
@@ -75,7 +86,7 @@ export function App() {
     document.documentElement.lang = locale;
   }, [locale]);
 
-  // Lenis Smooth Scroll on Desktop non-reduced-motion only
+  // Lenis Smooth Scroll on Desktop non-reduced-motion only, synced to GSAP ticker
   useEffect(() => {
     if (!env.useLenis) {
       lenisRef.current = null;
@@ -83,7 +94,7 @@ export function App() {
     }
 
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 1.0,
       smoothWheel: true,
     });
     lenisRef.current = lenis;
@@ -103,18 +114,40 @@ export function App() {
     };
   }, [env.useLenis]);
 
+  // Unified background scroll lock + Lenis pause when any modal/drawer is open
   useEffect(() => {
-    if (isDrawerOpen) {
+    const overlayActive = isDrawerOpen || Boolean(pendingExternal);
+    if (overlayActive) {
       lenisRef.current?.stop();
     } else {
       lenisRef.current?.start();
     }
-  }, [isDrawerOpen]);
 
-  // GSAP ScrollTrigger Parallax & Section Reveal
+    if (!overlayActive) return;
+
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtmlOverflow = html.style.overflow;
+    const prevBodyOverflow = body.style.overflow;
+    const prevBodyPadding = body.style.paddingRight;
+    const scrollbarW = window.innerWidth - html.clientWidth;
+
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    if (scrollbarW > 0) {
+      body.style.paddingRight = `${scrollbarW}px`;
+    }
+
+    return () => {
+      html.style.overflow = prevHtmlOverflow;
+      body.style.overflow = prevBodyOverflow;
+      body.style.paddingRight = prevBodyPadding;
+    };
+  }, [isDrawerOpen, pendingExternal]);
+
+  // GSAP ScrollTrigger Parallax & Section Reveal (GPU-composited only, no blur filters)
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Scroll progress telemetry hairline
       const progressEl = pageRef.current?.querySelector('.scroll-progress-bar');
       if (progressEl) {
         if (env.effectiveReducedMotion) {
@@ -147,7 +180,6 @@ export function App() {
         return;
       }
 
-      // Section heading & copy tech reveal
       heads.forEach((head) => {
         const kicker = head.querySelector('.scroll-kicker');
         const title = head.querySelector('.scroll-title');
@@ -165,47 +197,44 @@ export function App() {
           tl.fromTo(
             kicker,
             { x: -16, opacity: 0 },
-            { x: 0, opacity: 1, duration: 0.4, ease: 'power3.out' }
+            { x: 0, opacity: 1, duration: 0.38, ease: 'power3.out' }
           );
         }
         if (title) {
           tl.fromTo(
             title,
             {
-              y: env.isMobileViewport ? 16 : 26,
+              y: env.isMobileViewport ? 14 : 24,
               opacity: 0,
               clipPath: 'inset(0% 0% 100% 0%)',
-              filter: env.isMobileViewport ? 'none' : 'blur(6px)',
             },
             {
               y: 0,
               opacity: 1,
               clipPath: 'inset(0% 0% 0% 0%)',
-              filter: 'blur(0px)',
-              duration: env.isMobileViewport ? 0.5 : 0.68,
+              duration: env.isMobileViewport ? 0.45 : 0.6,
               ease: 'power4.out',
             },
-            '-=0.22'
+            '-=0.2'
           );
         }
         if (note) {
           tl.fromTo(
             note,
-            { y: 14, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.48, ease: 'power3.out' },
-            '-=0.42'
+            { y: 12, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.44, ease: 'power3.out' },
+            '-=0.38'
           );
         }
       });
 
-      // Helper for tech cards + laser scanline + inner text stagger
       const animateTechCardGroup = (items: HTMLElement[], cols: number) => {
         items.forEach((item, idx) => {
           const innerItems = item.querySelectorAll('.tech-stagger');
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: item,
-              start: 'top 87%',
+              start: 'top 88%',
               once: true,
               onEnter: () => item.classList.add('is-revealed'),
             },
@@ -214,20 +243,16 @@ export function App() {
           tl.fromTo(
             item,
             {
-              y: env.isMobileViewport ? 18 : 34,
-              scale: env.isMobileViewport ? 0.98 : 0.96,
+              y: env.isMobileViewport ? 16 : 28,
+              scale: env.isMobileViewport ? 0.985 : 0.97,
               opacity: 0,
-              clipPath: env.isMobileViewport
-                ? 'inset(0% 0% 0% 0%)'
-                : 'inset(0% 0% 14% 0%)',
             },
             {
               y: 0,
               scale: 1,
               opacity: 1,
-              clipPath: 'inset(0% 0% 0% 0%)',
-              duration: env.isMobileViewport ? 0.45 : 0.62,
-              delay: env.isMobileViewport ? 0 : (idx % cols) * 0.1,
+              duration: env.isMobileViewport ? 0.42 : 0.56,
+              delay: env.isMobileViewport ? 0 : (idx % cols) * 0.08,
               ease: 'power3.out',
             }
           );
@@ -235,15 +260,15 @@ export function App() {
           if (innerItems.length > 0) {
             tl.fromTo(
               innerItems,
-              { y: 12, opacity: 0 },
+              { y: 10, opacity: 0 },
               {
                 y: 0,
                 opacity: 1,
-                duration: 0.4,
-                stagger: 0.055,
+                duration: 0.36,
+                stagger: 0.045,
                 ease: 'power2.out',
               },
-              '-=0.38'
+              '-=0.34'
             );
           }
         });
@@ -255,41 +280,51 @@ export function App() {
       if (contactLinks.length > 0) {
         gsap.fromTo(
           contactLinks,
-          { y: 16, opacity: 0, scale: 0.96 },
+          { y: 14, opacity: 0, scale: 0.97 },
           {
             y: 0,
             opacity: 1,
             scale: 1,
-            duration: 0.45,
-            stagger: 0.08,
+            duration: 0.42,
+            stagger: 0.07,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: '#contact',
-              start: 'top 90%',
+              start: 'top 92%',
               once: true,
             },
           }
         );
       }
 
-      parallaxNodes.forEach((el) => {
-        const depth = Number(el.dataset.parallax || 20);
-        const amount = env.isMobileViewport ? depth * 0.25 : depth;
-        gsap.to(el, {
-          y: -amount,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
-          },
+      if (!env.isMobileViewport) {
+        parallaxNodes.forEach((el) => {
+          const depth = Number(el.dataset.parallax || 20);
+          gsap.to(el, {
+            y: -depth,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
         });
-      });
+      }
     }, pageRef);
 
     return () => ctx.revert();
   }, [env.effectiveReducedMotion, env.isMobileViewport]);
+
+  const requestExternalUrl = useCallback((url: string, label?: string) => {
+    setPendingExternal({ url, label });
+  }, []);
+
+  const confirmExternalUrl = useCallback((url: string) => {
+    setPendingExternal(null);
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }, []);
 
   const handleCopyEmail = async () => {
     try {
@@ -309,14 +344,16 @@ export function App() {
 
   if (isLabMode) {
     return (
-      <ParticlePreviewScreen
-        isMobile={env.isMobileViewport}
-        reducedMotion={env.effectiveReducedMotion}
-        onExit={() => {
-          window.history.replaceState(null, '', window.location.pathname);
-          setIsLabMode(false);
-        }}
-      />
+      <Suspense fallback={null}>
+        <ParticlePreviewScreen
+          isMobile={env.isMobileViewport}
+          reducedMotion={env.effectiveReducedMotion}
+          onExit={() => {
+            window.history.replaceState(null, '', window.location.pathname);
+            setIsLabMode(false);
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -437,6 +474,9 @@ export function App() {
                 href={OWNER_PROFILE.githubUrl}
                 target="_blank"
                 rel="noreferrer"
+                onExternalNavigate={(url) =>
+                  requestExternalUrl(url, 'GitHub · Thongcao2k5')
+                }
                 isTouch={env.isTouchDevice}
                 reducedMotion={env.effectiveReducedMotion}
                 className="cta-secondary"
@@ -550,6 +590,7 @@ export function App() {
             isTouch={env.isTouchDevice}
             reducedMotion={env.effectiveReducedMotion}
             onDrawerOpenChange={setIsDrawerOpen}
+            onOpenExternal={requestExternalUrl}
           />
         </section>
 
@@ -575,10 +616,7 @@ export function App() {
           </div>
 
           <div className="contact-links">
-            <a
-              href={`mailto:${OWNER_PROFILE.email}`}
-              className="cta-secondary"
-            >
+            <a href={`mailto:${OWNER_PROFILE.email}`} className="cta-secondary">
               <Mail size={15} />
               <span>{OWNER_PROFILE.email}</span>
             </a>
@@ -591,6 +629,13 @@ export function App() {
               target="_blank"
               rel="noreferrer"
               className="cta-secondary"
+              onClick={(e) => {
+                e.preventDefault();
+                requestExternalUrl(
+                  OWNER_PROFILE.githubUrl,
+                  'GitHub · Thongcao2k5'
+                );
+              }}
             >
               <GithubMark size={15} />
               <span>Thongcao2k5</span>
@@ -598,6 +643,14 @@ export function App() {
           </div>
         </footer>
       </main>
+
+      <ExternalLinkModal
+        pending={pendingExternal}
+        locale={locale}
+        reducedMotion={env.effectiveReducedMotion}
+        onCancel={() => setPendingExternal(null)}
+        onConfirm={confirmExternalUrl}
+      />
     </div>
   );
 }

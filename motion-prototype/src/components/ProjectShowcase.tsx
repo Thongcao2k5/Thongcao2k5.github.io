@@ -20,6 +20,7 @@ interface ProjectShowcaseProps {
   isTouch: boolean;
   reducedMotion: boolean;
   onDrawerOpenChange?: (open: boolean) => void;
+  onOpenExternal?: (url: string, label?: string) => void;
 }
 
 const LIGHT_ACCENT_MAP: Record<string, string> = {
@@ -153,6 +154,7 @@ export function ProjectShowcase({
   isTouch,
   reducedMotion,
   onDrawerOpenChange,
+  onOpenExternal,
 }: ProjectShowcaseProps) {
   const [selected, setSelected] = useState<ProjectItem | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -205,30 +207,9 @@ export function ProjectShowcase({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [lightboxIndex, galleryImages.length]);
 
-  // Lock background page scroll (and notify Lenis) while Drawer is open
+  // Notify parent when Drawer opens/closes (parent manages global scroll lock)
   useEffect(() => {
-    const isOpen = Boolean(selected);
-    onDrawerOpenChange?.(isOpen);
-    if (!isOpen) return;
-
-    const html = document.documentElement;
-    const body = document.body;
-    const prevHtmlOverflow = html.style.overflow;
-    const prevBodyOverflow = body.style.overflow;
-    const prevBodyPadding = body.style.paddingRight;
-    const scrollbarW = window.innerWidth - html.clientWidth;
-
-    html.style.overflow = 'hidden';
-    body.style.overflow = 'hidden';
-    if (scrollbarW > 0) {
-      body.style.paddingRight = `${scrollbarW}px`;
-    }
-
-    return () => {
-      html.style.overflow = prevHtmlOverflow;
-      body.style.overflow = prevBodyOverflow;
-      body.style.paddingRight = prevBodyPadding;
-    };
+    onDrawerOpenChange?.(Boolean(selected));
   }, [selected, onDrawerOpenChange]);
 
   const handleTrackScroll = () => {
@@ -371,6 +352,8 @@ export function ProjectShowcase({
                         <img
                           src={img.src}
                           alt={img.alt}
+                          loading="lazy"
+                          decoding="async"
                           className="drawer-media-img"
                         />
                         <span className="drawer-media-zoom" aria-hidden="true">
@@ -459,6 +442,12 @@ export function ProjectShowcase({
                       target="_blank"
                       rel="noreferrer"
                       className="cta-primary"
+                      onClick={(e) => {
+                        if (onOpenExternal) {
+                          e.preventDefault();
+                          onOpenExternal(selected.repoUrl, `${selected.title} · GitHub`);
+                        }
+                      }}
                     >
                       <span>{UI_COPY.worksSection.drawerRepoBtn[locale]}</span>
                       <ExternalLink size={15} />
@@ -469,6 +458,12 @@ export function ProjectShowcase({
                         target="_blank"
                         rel="noreferrer"
                         className="cta-secondary"
+                        onClick={(e) => {
+                          if (onOpenExternal && selected.demoUrl) {
+                            e.preventDefault();
+                            onOpenExternal(selected.demoUrl, `${selected.title} · Live Demo`);
+                          }
+                        }}
                       >
                         <span>{UI_COPY.worksSection.drawerDemoBtn[locale]}</span>
                         <ArrowUpRight size={15} />

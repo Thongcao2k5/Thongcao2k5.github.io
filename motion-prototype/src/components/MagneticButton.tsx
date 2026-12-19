@@ -6,6 +6,7 @@ interface MagneticButtonProps {
   className?: string;
   href?: string;
   onClick?: () => void;
+  onExternalNavigate?: (url: string) => void;
   isTouch: boolean;
   reducedMotion: boolean;
   target?: string;
@@ -18,6 +19,7 @@ export function MagneticButton({
   className = 'cta-primary',
   href,
   onClick,
+  onExternalNavigate,
   isTouch,
   reducedMotion,
   target,
@@ -63,6 +65,14 @@ export function MagneticButton({
           rel={rel}
           aria-label={ariaLabel}
           className={className}
+          onClick={(e) => {
+            if (onExternalNavigate) {
+              e.preventDefault();
+              onExternalNavigate(href);
+            } else {
+              onClick?.();
+            }
+          }}
           {...motionProps}
         >
           {children}
