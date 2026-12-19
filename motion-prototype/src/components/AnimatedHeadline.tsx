@@ -6,6 +6,7 @@ interface AnimatedHeadlineProps {
   fullName: string;
   role: string;
   focus: string;
+  avatarUrl?: string;
   theme: 'dark' | 'light';
   isMobile: boolean;
   reducedMotion: boolean;
@@ -17,6 +18,7 @@ export function AnimatedHeadline({
   fullName,
   role,
   focus,
+  avatarUrl,
   theme,
   isMobile,
   reducedMotion,
@@ -25,10 +27,8 @@ export function AnimatedHeadline({
   const [displayRole, setDisplayRole] = useState(targetRoleText);
 
   const heroLines = useMemo(() => {
-    const parts = fullName.split(' ');
-    const first = parts.slice(0, 2).join(' ');
-    const second = parts.slice(2).join(' ');
-    return second ? [first, second] : [first];
+    const parts = fullName.trim().split(/\s+/).filter(Boolean);
+    return parts.length > 0 ? parts : [fullName];
   }, [fullName]);
 
   const runScramble = useCallback(() => {
@@ -67,22 +67,41 @@ export function AnimatedHeadline({
 
   return (
     <div>
-      <ParticleTextReveal
-        text={fullName}
-        as="h1"
-        className="hero-title"
-        forcedLines={heroLines}
-        accentLineIndex={heroLines.length > 1 ? 1 : undefined}
-        particleColor={theme === 'light' ? '#0B1220' : '#F3F5F8'}
-        glowColor={theme === 'light' ? '#0369A1' : '#22D3EE'}
-        accentColor={theme === 'light' ? '#0369A1' : '#22D3EE'}
-        theme={theme}
-        density="medium"
-        duration={2.0}
-        interactive
-        isMobile={isMobile}
-        reducedMotion={reducedMotion}
-      />
+      <div className="hero-identity-row">
+        <div className="hero-name-col">
+          <ParticleTextReveal
+            text={fullName}
+            as="h1"
+            className="hero-title"
+            forcedLines={heroLines}
+            accentLineIndex={heroLines.length > 1 ? heroLines.length - 1 : undefined}
+            particleColor={theme === 'light' ? '#0B1220' : '#F3F5F8'}
+            glowColor={theme === 'light' ? '#0369A1' : '#22D3EE'}
+            accentColor={theme === 'light' ? '#0369A1' : '#22D3EE'}
+            theme={theme}
+            density="medium"
+            duration={2.0}
+            interactive
+            isMobile={isMobile}
+            reducedMotion={reducedMotion}
+          />
+        </div>
+
+        <div
+          className="image-profile"
+          aria-label={avatarUrl ? fullName : 'Profile image placeholder'}
+        >
+          {avatarUrl ? (
+            <img
+              src={avatarUrl}
+              alt={fullName}
+              className="image-profile__img"
+              loading="eager"
+              decoding="async"
+            />
+          ) : null}
+        </div>
+      </div>
 
       <div className="hero-role-row">
         <button

@@ -539,6 +539,7 @@ export function App() {
               fullName={OWNER_PROFILE.fullName}
               role={OWNER_PROFILE.role}
               focus={OWNER_PROFILE.focus}
+              avatarUrl={OWNER_PROFILE.avatarUrl}
               theme={theme}
               isMobile={env.isMobileViewport}
               reducedMotion={env.effectiveReducedMotion}

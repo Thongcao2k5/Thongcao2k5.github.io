@@ -39,6 +39,7 @@ export const OWNER_PROFILE = {
   email: 'minhthong0610.it@gmail.com',
   phone: '0345459907',
   githubUrl: 'https://github.com/Thongcao2k5',
+  avatarUrl: '', // TODO: Gắn ảnh cá nhân (vd: './avatar.jpg' đặt trong public/)
   cvUrl: '', // TODO: Gắn đường dẫn CV PDF (vd: './Cao-Minh-Thong-CV.pdf' hoặc link Google Drive)
   linkedinUrl: '', // TODO: Gắn link LinkedIn (vd: 'https://www.linkedin.com/in/...')
   education: {
