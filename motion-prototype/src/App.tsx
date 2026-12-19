@@ -5,10 +5,10 @@ import Lenis from 'lenis';
 import { ArrowDown, Check, Copy, Mail, Phone } from 'lucide-react';
 import { AnimatedHeadline } from './components/AnimatedHeadline';
 import { MagneticButton } from './components/MagneticButton';
-import { OrbitalCoreVisual } from './components/OrbitalCoreVisual';
 import { ParticlePreviewScreen } from './components/ParticlePreviewScreen';
 import { ParticleTextReveal } from './components/ParticleTextReveal';
 import { ProjectShowcase } from './components/ProjectShowcase';
+import { TechStackStage } from './components/TechStackStage';
 import { ThemeToggle } from './components/ThemeToggle';
 import {
   FEATURED_PROJECTS,
@@ -457,13 +457,10 @@ export function App() {
           </div>
 
           <div data-parallax="26">
-            <OrbitalCoreVisual
-              useWebGL={env.useWebGL}
-              isMobile={env.isMobileViewport}
-              isTouch={env.isTouchDevice}
-              reducedMotion={env.effectiveReducedMotion}
-              particleBudget={env.particleBudget}
+            <TechStackStage
+              locale={locale}
               theme={theme}
+              reducedMotion={env.effectiveReducedMotion}
             />
           </div>
         </section>

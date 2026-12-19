@@ -723,6 +723,123 @@ a:focus-visible {
   justify-content: center;
 }
 
+/* Tech Stack Constellation inside .visual-stage */
+.tech-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px dashed var(--border-strong);
+  pointer-events: none;
+}
+
+.tech-ring--inner {
+  width: 56%;
+  height: 56%;
+  animation: techRingSpin 36s linear infinite;
+}
+
+.tech-ring--outer {
+  width: 85%;
+  height: 85%;
+  opacity: 0.72;
+  animation: techRingSpinReverse 48s linear infinite;
+}
+
+@keyframes techRingSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes techRingSpinReverse {
+  from {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+
+.tech-core {
+  position: relative;
+  z-index: 2;
+  width: 132px;
+  min-height: 92px;
+  padding: 12px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  box-shadow: var(--card-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 3px;
+}
+
+.tech-core__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.tech-core__name {
+  font-family: var(--font-display);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.tech-core__desc {
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--text-secondary);
+}
+
+.tech-orbit-node {
+  position: absolute;
+  z-index: 3;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  box-shadow: var(--card-shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.tech-orbit-node:hover,
+.tech-orbit-node--active {
+  background: var(--bg-surface-elevated);
+}
+
+.tech-stage__hint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-tint);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 .visual-stage__corner {
   position: absolute;
   font-family: var(--font-mono);
@@ -1368,6 +1485,33 @@ a:focus-visible {
 
   .visual-stage {
     max-height: 360px;
+    max-width: 360px;
+    margin: 0 auto;
+  }
+
+  .tech-core {
+    width: 108px;
+    min-height: 78px;
+    padding: 8px;
+    border-radius: 16px;
+  }
+
+  .tech-core__name {
+    font-size: 12.5px;
+  }
+
+  .tech-core__desc {
+    font-size: 10px;
+  }
+
+  .tech-orbit-node {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+
+  .tech-stage__hint {
+    display: none;
   }
 
   .parallax-band {
