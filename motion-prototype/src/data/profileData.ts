@@ -76,11 +76,7 @@ export const UI_COPY = {
       en: 'OPEN FOR INTERN / FRESHER',
     },
     viewWorks: { vi: 'Xem dự án', en: 'View Projects' },
-    downloadCv: { vi: 'Tải CV (PDF)', en: 'Download CV' },
-    cvPending: {
-      vi: 'CV đang cập nhật (liên hệ Email)',
-      en: 'CV PDF coming soon (email for copy)',
-    },
+    viewCv: { vi: 'Xem CV', en: 'View CV' },
     linkedin: 'LinkedIn',
     linkedinPending: {
       vi: 'LinkedIn (gắn link sau)',
@@ -190,6 +186,21 @@ export const UI_COPY = {
       vi: 'Sẵn sàng trao đổi cho cơ hội thực tập hoặc Fresher Software Developer.',
       en: 'Available to connect for Software Developer Intern or Fresher opportunities.',
     },
+  },
+  cvModal: {
+    badge: { vi: 'XEM NHANH CV', en: 'CURRICULUM VITAE' },
+    downloadPdf: { vi: 'Tải file PDF', en: 'Download PDF' },
+    printSavePdf: { vi: 'Lưu / In PDF', en: 'Save / Print PDF' },
+    openNewTab: { vi: 'Mở trong tab mới', en: 'Open in new tab' },
+    closeAria: { vi: 'Đóng xem nhanh CV', en: 'Close CV preview' },
+    quickPreviewNote: {
+      vi: 'Bản tóm tắt CV xem nhanh — bạn có thể lưu/in trực tiếp ra PDF hoặc tải bản PDF đầy đủ khi được đính kèm.',
+      en: 'Quick-view resume summary — save/print directly as PDF, or attach a dedicated PDF file in profileData.ts.',
+    },
+    summaryTitle: { vi: 'GIỚI THIỆU', en: 'SUMMARY' },
+    educationTitle: { vi: 'HỌC VẤN', en: 'EDUCATION' },
+    skillsTitle: { vi: 'KỸ NĂNG CHÍNH', en: 'CORE SKILLS' },
+    projectsTitle: { vi: 'DỰ ÁN TIÊU BIỂU', en: 'SELECTED PROJECTS' },
   },
 };
 

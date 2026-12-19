@@ -8,12 +8,13 @@ import {
   Award,
   Check,
   Copy,
-  FileDown,
+  FileText,
   GraduationCap,
   Mail,
   Phone,
 } from 'lucide-react';
 import { AnimatedHeadline } from './components/AnimatedHeadline';
+import { CvPreviewModal } from './components/CvPreviewModal';
 import {
   ExternalLinkModal,
   type PendingExternalLink,
@@ -90,7 +91,7 @@ export function App() {
     return saved === 'dark' ? 'dark' : 'light';
   });
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [cvNotice, setCvNotice] = useState(false);
+  const [isCvModalOpen, setIsCvModalOpen] = useState(false);
   const [linkedinNotice, setLinkedinNotice] = useState(false);
   const [activeSection, setActiveSection] = useState<SectionId>('top');
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -151,7 +152,7 @@ export function App() {
 
   // Unified background scroll lock + Lenis pause when any modal/drawer is open
   useEffect(() => {
-    const overlayActive = isDrawerOpen || Boolean(pendingExternal);
+    const overlayActive = isDrawerOpen || isCvModalOpen || Boolean(pendingExternal);
     if (overlayActive) {
       lenisRef.current?.stop();
     } else {
@@ -178,7 +179,7 @@ export function App() {
       body.style.overflow = prevBodyOverflow;
       body.style.paddingRight = prevBodyPadding;
     };
-  }, [isDrawerOpen, pendingExternal]);
+  }, [isDrawerOpen, isCvModalOpen, pendingExternal]);
 
   // GSAP ScrollTrigger Parallax & Section Reveal (GPU-composited only, no blur filters)
   useEffect(() => {
@@ -360,21 +361,8 @@ export function App() {
     }
   };
 
-  const handleCvAction = () => {
-    const cvUrl = OWNER_PROFILE.cvUrl.trim();
-    if (!cvUrl) {
-      setCvNotice(true);
-      window.setTimeout(() => setCvNotice(false), 2400);
-      return;
-    }
-    if (/^https?:\/\//i.test(cvUrl)) {
-      requestExternalUrl(cvUrl, `${OWNER_PROFILE.fullName} · CV (PDF)`);
-      return;
-    }
-    const a = document.createElement('a');
-    a.href = cvUrl;
-    a.download = 'Cao-Minh-Thong-CV.pdf';
-    a.click();
+  const handleOpenCv = () => {
+    setIsCvModalOpen(true);
   };
 
   const handleLinkedInAction = () => {
@@ -559,17 +547,13 @@ export function App() {
               </MagneticButton>
 
               <MagneticButton
-                onClick={handleCvAction}
+                onClick={handleOpenCv}
                 isTouch={env.isTouchDevice}
                 reducedMotion={env.effectiveReducedMotion}
                 className="cta-secondary"
               >
-                <FileDown size={15} />
-                <span>
-                  {cvNotice
-                    ? UI_COPY.hero.cvPending[locale]
-                    : UI_COPY.hero.downloadCv[locale]}
-                </span>
+                <FileText size={15} />
+                <span>{UI_COPY.hero.viewCv[locale]}</span>
               </MagneticButton>
 
               <MagneticButton
@@ -816,14 +800,10 @@ export function App() {
             <button
               type="button"
               className="cta-secondary"
-              onClick={handleCvAction}
+              onClick={handleOpenCv}
             >
-              <FileDown size={15} />
-              <span>
-                {cvNotice
-                  ? UI_COPY.hero.cvPending[locale]
-                  : UI_COPY.hero.downloadCv[locale]}
-              </span>
+              <FileText size={15} />
+              <span>{UI_COPY.hero.viewCv[locale]}</span>
             </button>
           </div>
         </footer>
@@ -833,10 +813,18 @@ export function App() {
         ringCircleRef={scrollHub.ringCircleRef}
         pctRef={scrollHub.pctRef}
         visible={scrollHub.showBackToTop}
-        hidden={isDrawerOpen || Boolean(pendingExternal)}
+        hidden={isDrawerOpen || isCvModalOpen || Boolean(pendingExternal)}
         reducedMotion={env.effectiveReducedMotion}
         locale={locale}
         onScrollTop={handleScrollTop}
+      />
+
+      <CvPreviewModal
+        open={isCvModalOpen}
+        locale={locale}
+        reducedMotion={env.effectiveReducedMotion}
+        onClose={() => setIsCvModalOpen(false)}
+        onOpenExternal={requestExternalUrl}
       />
 
       <ExternalLinkModal
