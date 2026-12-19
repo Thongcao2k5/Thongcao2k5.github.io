@@ -62,20 +62,20 @@ export function ThemeToggle({
           </radialGradient>
         </defs>
 
-        {/* === LIGHT MODE LAYER: Sun + Rays + Soft Cloud === */}
+        {/* === LIGHT MODE LAYER: Rising / Setting Sun + Rays === */}
         <motion.g
           initial={false}
           animate={
             isDark
-              ? { opacity: 0, scale: 0.3, rotate: -48 }
-              : { opacity: 1, scale: 1, rotate: 0 }
+              ? { opacity: 0, y: 22, scale: 0.72, rotate: -36 }
+              : { opacity: 1, y: 0, scale: 1, rotate: 0 }
           }
           transition={
             reducedMotion
               ? instant
               : isDark
-              ? { duration: 0.24, ease: [0.4, 0, 1, 1] }
-              : { duration: 0.46, delay: 0.34, ease: [0.22, 1, 0.36, 1] }
+              ? { duration: 0.36, ease: [0.4, 0, 1, 1] }
+              : { duration: 0.48, delay: 0.24, ease: [0.22, 1, 0.36, 1] }
           }
           style={{ transformOrigin: '32px 18px' }}
         >
@@ -98,21 +98,52 @@ export function ThemeToggle({
           <circle cx="32" cy="18" r="6.2" fill="#FBBF24" stroke="#F59E0B" strokeWidth="1" />
         </motion.g>
 
-        {/* Subtle drifting cloud in Light Mode */}
+        {/* Cloud 1: Flies in from the left as the Sun rises */}
         <motion.g
           initial={false}
-          animate={isDark ? { opacity: 0, x: -6 } : { opacity: 0.92, x: 0 }}
+          animate={
+            isDark
+              ? { opacity: 0, x: -24, y: 3, scale: 0.85 }
+              : { opacity: 0.94, x: 0, y: 0, scale: 1 }
+          }
           transition={
             reducedMotion
               ? instant
               : isDark
-              ? { duration: 0.2 }
-              : { duration: 0.42, delay: 0.42 }
+              ? { duration: 0.24, ease: [0.4, 0, 1, 1] }
+              : { duration: 0.5, delay: 0.36, ease: [0.22, 1, 0.36, 1] }
           }
+          style={{ transformOrigin: '16px 25px' }}
         >
           <path
-            className={reducedMotion || isDark ? '' : 'celestial-cloud-drift'}
-            d="M42.5 26.5H51.5C53.2 26.5 54.5 25.3 54.5 23.8C54.5 22.4 53.4 21.3 52 21.1C51.6 19.3 50 18 48 18C45.8 18 44 19.6 43.8 21.7C42.2 21.9 41 23.1 41 24.5C41 25.6 41.7 26.5 42.5 26.5Z"
+            className={reducedMotion || isDark ? '' : 'celestial-cloud-drift-left'}
+            d="M10.5 28.5H19.5C21 28.5 22.2 27.4 22.2 26C22.2 24.7 21.2 23.6 19.9 23.4C19.5 21.7 17.9 20.5 16 20.5C13.9 20.5 12.2 22 12 24C10.4 24.1 9.1 25.2 9.1 26.6C9.1 27.7 9.7 28.5 10.5 28.5Z"
+            fill="#FFFFFF"
+            stroke="#CBD5E1"
+            strokeWidth="0.9"
+          />
+        </motion.g>
+
+        {/* Cloud 2: Flies in from the right as the Sun rises */}
+        <motion.g
+          initial={false}
+          animate={
+            isDark
+              ? { opacity: 0, x: 24, y: 3, scale: 0.85 }
+              : { opacity: 0.96, x: 0, y: 0, scale: 1 }
+          }
+          transition={
+            reducedMotion
+              ? instant
+              : isDark
+              ? { duration: 0.24, ease: [0.4, 0, 1, 1] }
+              : { duration: 0.52, delay: 0.46, ease: [0.22, 1, 0.36, 1] }
+          }
+          style={{ transformOrigin: '49px 23px' }}
+        >
+          <path
+            className={reducedMotion || isDark ? '' : 'celestial-cloud-drift-right'}
+            d="M43.5 27H53C54.6 27 55.8 25.8 55.8 24.4C55.8 23 54.8 21.9 53.4 21.7C53 19.9 51.4 18.6 49.4 18.6C47.2 18.6 45.4 20.2 45.2 22.3C43.6 22.5 42.4 23.6 42.4 25C42.4 26.1 42.8 27 43.5 27Z"
             fill="#FFFFFF"
             stroke="#CBD5E1"
             strokeWidth="0.9"

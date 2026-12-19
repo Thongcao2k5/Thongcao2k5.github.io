@@ -666,8 +666,12 @@ a:focus-visible {
   animation: celestialSunSpin 16s linear infinite;
 }
 
-.celestial-cloud-drift {
-  animation: celestialCloudDrift 5.5s ease-in-out infinite alternate;
+.celestial-cloud-drift-left {
+  animation: celestialCloudDriftLeft 5.8s ease-in-out infinite alternate;
+}
+
+.celestial-cloud-drift-right {
+  animation: celestialCloudDriftRight 5.2s ease-in-out infinite alternate;
 }
 
 .celestial-star--1 {
@@ -696,13 +700,23 @@ a:focus-visible {
   }
 }
 
-@keyframes celestialCloudDrift {
+@keyframes celestialCloudDriftLeft {
   from {
-    transform: translateX(-1.5px);
+    transform: translateX(-1.2px);
   }
 
   to {
-    transform: translateX(2px);
+    transform: translateX(1.8px);
+  }
+}
+
+@keyframes celestialCloudDriftRight {
+  from {
+    transform: translateX(1.6px);
+  }
+
+  to {
+    transform: translateX(-1.4px);
   }
 }
 
