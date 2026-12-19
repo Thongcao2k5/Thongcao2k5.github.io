@@ -293,50 +293,37 @@ export function ProjectShowcase({
                     ease: [0.22, 1, 0.36, 1],
                   }}
                 >
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                    }}
-                  >
-                    <span className="mono-chip mono-chip--accent">
-                      <Layers size={13} />
-                      {UI_COPY.worksSection.drawerCaseLabel[locale]} [{selected.index}]
-                    </span>
-                    <button
-                      type="button"
-                      className="drawer-close"
-                      onClick={() => setSelected(null)}
-                      aria-label={UI_COPY.worksSection.drawerCloseAria[locale]}
-                    >
-                      <X size={18} />
-                    </button>
+                  <div className="drawer-header">
+                    <div className="drawer-header__top">
+                      <span className="mono-chip mono-chip--accent">
+                        <Layers size={13} />
+                        {UI_COPY.worksSection.drawerCaseLabel[locale]} [{selected.index}]
+                      </span>
+                      <button
+                        type="button"
+                        className="drawer-close"
+                        onClick={() => setSelected(null)}
+                        aria-label={UI_COPY.worksSection.drawerCloseAria[locale]}
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
+
+                    <div className="drawer-header__title-wrap">
+                      <h3 className="drawer-title">
+                        {selected.title}
+                      </h3>
+                      <p
+                        className="drawer-subtitle"
+                        style={{ color: resolveAccent(selected.accent, theme) }}
+                      >
+                        {selected.role[locale]} · {selected.year}
+                      </p>
+                    </div>
                   </div>
 
-                  <div>
-                    <h3
-                      style={{
-                        margin: '0 0 6px',
-                        fontFamily: 'var(--font-display)',
-                        fontSize: '30px',
-                      }}
-                    >
-                      {selected.title}
-                    </h3>
-                    <p
-                      style={{
-                        margin: 0,
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '13px',
-                        color: resolveAccent(selected.accent, theme),
-                      }}
-                    >
-                      {selected.role[locale]} · {selected.year}
-                    </p>
-                  </div>
-
-                  <div className="drawer-media-grid">
+                  <div className="drawer-body" data-lenis-prevent>
+                    <div className="drawer-media-grid">
                     {galleryImages.map((img, idx) => (
                       <button
                         key={img.src}
@@ -469,6 +456,7 @@ export function ProjectShowcase({
                         <ArrowUpRight size={15} />
                       </a>
                     )}
+                    </div>
                   </div>
                 </motion.div>
               </motion.div>
