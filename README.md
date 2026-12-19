@@ -1,4 +1,4 @@
-# minhthong0610-it.github.io
+# Thongcao2k5.github.io
 
 Personal Portfolio của **Cao Minh Thông** (*Software Developer — Mobile & Fullstack*).
 
