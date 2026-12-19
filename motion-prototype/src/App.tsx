@@ -515,11 +515,12 @@ export function App() {
           trackRef={scrollHub.trackRef}
           milestones={scrollHub.milestones}
           hitIds={scrollHub.hitIds}
-          sparkTicks={scrollHub.sparkTicks}
+          sparkEvent={scrollHub.sparkEvent}
+          theme={theme}
           reducedMotion={env.effectiveReducedMotion}
           locale={locale}
           onJumpSection={scrollToSection}
-          onTriggerSpark={scrollHub.triggerSpark}
+          onTriggerSpark={scrollHub.triggerSparkAtRatio}
         />
       </header>
 

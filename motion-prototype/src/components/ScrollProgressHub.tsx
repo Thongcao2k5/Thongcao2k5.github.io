@@ -23,15 +23,109 @@ const RING_STROKE = 2.5;
 const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-const SPARK_EMBERS = [
-  { id: 'e1', tx: '-26px', ty: '24px', rot: '-42deg', delay: '0ms', color: '#38bdf8' },
-  { id: 'e2', tx: '28px', ty: '22px', rot: '38deg', delay: '18ms', color: '#fde047' },
-  { id: 'e3', tx: '-14px', ty: '36px', rot: '-68deg', delay: '32ms', color: '#ffffff' },
-  { id: 'e4', tx: '16px', ty: '34px', rot: '64deg', delay: '12ms', color: '#34d399' },
-  { id: 'e5', tx: '-34px', ty: '10px', rot: '-16deg', delay: '26ms', color: '#fbbf24' },
-  { id: 'e6', tx: '35px', ty: '11px', rot: '18deg', delay: '8ms', color: '#22d3ee' },
-  { id: 'e7', tx: '3px', ty: '40px', rot: '86deg', delay: '40ms', color: '#a78bfa' },
-];
+const CANVAS_RAIL_Y = 48;
+const CANVAS_HEIGHT = 164;
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+interface ArcBolt {
+  points: Point[];
+  branches: Point[][];
+  age: number;
+  life: number;
+  width: number;
+  hue: 'electric' | 'hot' | 'amber';
+  originX: number;
+  originY: number;
+  angle: number;
+  length: number;
+  restruck: boolean;
+}
+
+interface BallisticSpark {
+  x: number;
+  y: number;
+  px: number;
+  py: number;
+  vx: number;
+  vy: number;
+  gravity: number;
+  drag: number;
+  age: number;
+  life: number;
+  size: number;
+  palette: 'gold' | 'cyan';
+  flickerPhase: number;
+}
+
+interface CoreFlash {
+  x: number;
+  y: number;
+  age: number;
+  life: number;
+  maxRadius: number;
+}
+
+function buildUnevenJaggedPath(
+  ox: number,
+  oy: number,
+  baseAngle: number,
+  totalLen: number
+): { main: Point[]; branches: Point[][] } {
+  const main: Point[] = [{ x: ox, y: oy }];
+  const branches: Point[][] = [];
+
+  let dist = 0;
+  let cx = ox;
+  let cy = oy;
+  let heading = baseAngle;
+
+  while (dist < totalLen) {
+    // Deliberately uneven segment steps (short sharp kinks mixed with longer jagged jabs)
+    const remaining = totalLen - dist;
+    const step =
+      remaining < 6
+        ? remaining
+        : Math.min(remaining, 3.2 + Math.random() * Math.random() * 14);
+    dist += step;
+
+    // Erratic angular deviation for realistic electrical breakdown
+    const kink = (Math.random() - 0.5) * 1.18;
+    heading = baseAngle + kink;
+
+    cx += Math.cos(heading) * step;
+    cy += Math.sin(heading) * step;
+    main.push({ x: cx, y: cy });
+
+    // Occasional irregular secondary offshoot fork
+    if (
+      branches.length < 2 &&
+      dist > totalLen * 0.25 &&
+      dist < totalLen * 0.78 &&
+      Math.random() < 0.42
+    ) {
+      const bPoints: Point[] = [{ x: cx, y: cy }];
+      const side = Math.random() < 0.5 ? -1 : 1;
+      const bAngle = heading + side * (0.42 + Math.random() * 0.55);
+      const bSegments = 2 + Math.floor(Math.random() * 2);
+      let bx = cx;
+      let by = cy;
+      for (let s = 0; s < bSegments; s++) {
+        const bStep = 3 + Math.random() * 8.5;
+        const a = bAngle + (Math.random() - 0.5) * 0.85;
+        bx += Math.cos(a) * bStep;
+        by += Math.sin(a) * bStep;
+        bPoints.push({ x: bx, y: by });
+      }
+      branches.push(bPoints);
+    }
+  }
+
+  return { main, branches };
+}
 
 export function useScrollProgressController(
   onActiveSectionChange?: (section: SectionId) => void
@@ -55,12 +149,9 @@ export function useScrollProgressController(
     works: false,
     contact: false,
   });
-  const [sparkTicks, setSparkTicks] = useState<Record<SectionId, number>>({
-    top: 0,
-    about: 0,
-    works: 0,
-    contact: 0,
-  });
+  const [sparkEvent, setSparkEvent] = useState<{ ratios: number[]; nonce: number } | null>(
+    null
+  );
 
   const lastSectionRef = useRef<SectionId>('top');
   const lastShowRef = useRef(false);
@@ -72,13 +163,15 @@ export function useScrollProgressController(
   });
   const initializedRef = useRef(false);
   const milestonesRef = useRef<Milestone[]>(milestones);
+  const nonceRef = useRef(0);
 
   useEffect(() => {
     milestonesRef.current = milestones;
   }, [milestones]);
 
-  const triggerSpark = useCallback((id: SectionId) => {
-    setSparkTicks((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + 1 }));
+  const triggerSparkAtRatio = useCallback((ratio: number) => {
+    nonceRef.current += 1;
+    setSparkEvent({ ratios: [ratio], nonce: nonceRef.current });
   }, []);
 
   useEffect(() => {
@@ -147,7 +240,7 @@ export function useScrollProgressController(
       let active: SectionId = 'top';
       const nextHit: Record<SectionId, boolean> = { ...hitIdsRef.current };
       let hitChanged = false;
-      const newlyTriggered: SectionId[] = [];
+      const triggeredRatios: number[] = [];
 
       for (let i = 0; i < currentMilestones.length; i++) {
         const m = currentMilestones[i];
@@ -157,12 +250,11 @@ export function useScrollProgressController(
         if (i === 0) continue;
 
         const wasHit = hitIdsRef.current[m.id];
-        // Exact visual touch with hysteresis to avoid micro-jitter retriggers
         if (!wasHit && progress >= m.ratio - 0.004) {
           nextHit[m.id] = true;
           hitChanged = true;
           if (initializedRef.current) {
-            newlyTriggered.push(m.id);
+            triggeredRatios.push(m.ratio);
           }
         } else if (wasHit && progress < m.ratio - 0.018) {
           nextHit[m.id] = false;
@@ -183,14 +275,9 @@ export function useScrollProgressController(
         setHitIds(nextHit);
       }
 
-      if (newlyTriggered.length > 0) {
-        setSparkTicks((prev) => {
-          const updated = { ...prev };
-          newlyTriggered.forEach((id) => {
-            updated[id] = (updated[id] ?? 0) + 1;
-          });
-          return updated;
-        });
+      if (triggeredRatios.length > 0) {
+        nonceRef.current += 1;
+        setSparkEvent({ ratios: triggeredRatios, nonce: nonceRef.current });
       }
 
       if (active !== lastSectionRef.current) {
@@ -237,65 +324,379 @@ export function useScrollProgressController(
     showBackToTop,
     milestones,
     hitIds,
-    sparkTicks,
-    triggerSpark,
+    sparkEvent,
+    triggerSparkAtRatio,
   };
 }
 
-function ElectricSparkBurst({ sparkKey }: { sparkKey: number }) {
-  return (
-    <span
-      key={sparkKey}
-      className="rail-spark-burst"
-      aria-hidden="true"
-    >
-      {/* Hot plasma flash core & mechanical EMP shockwave ring */}
-      <span className="rail-spark-flash" />
-      <span className="rail-spark-ring" />
+function RailElectricCanvas({
+  trackRef,
+  sparkEvent,
+  theme,
+  reducedMotion,
+}: {
+  trackRef: React.RefObject<HTMLDivElement | null>;
+  sparkEvent: { ratios: number[]; nonce: number } | null;
+  theme: 'dark' | 'light';
+  reducedMotion: boolean;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const arcsRef = useRef<ArcBolt[]>([]);
+  const sparksRef = useRef<BallisticSpark[]>([]);
+  const flashesRef = useRef<CoreFlash[]>([]);
+  const rafRef = useRef<number>(0);
+  const lastTimeRef = useRef<number>(0);
+  const themeRef = useRef(theme);
 
-      {/* High-voltage jagged SVG electric arcs */}
-      <svg
-        className="rail-spark-bolts"
-        width="84"
-        height="64"
-        viewBox="0 0 84 64"
-        fill="none"
-      >
-        <path
-          className="rail-bolt rail-bolt--1"
-          d="M42 14 L35 20 L38 24 L27 33 L30 37 L20 46"
-        />
-        <path
-          className="rail-bolt rail-bolt--2"
-          d="M42 14 L50 19 L46 25 L58 31 L54 37 L65 45"
-        />
-        <path
-          className="rail-bolt rail-bolt--3"
-          d="M42 14 L40 24 L45 29 L40 42 L44 52"
-        />
-        <path
-          className="rail-bolt rail-bolt--4"
-          d="M42 14 L30 11 L24 6 M42 14 L54 11 L61 6"
-        />
-      </svg>
+  useEffect(() => {
+    themeRef.current = theme;
+  }, [theme]);
 
-      {/* Flying mechanical welding/contact sparks */}
-      {SPARK_EMBERS.map((ember) => (
-        <span
-          key={ember.id}
-          className="rail-spark-ember"
-          style={
-            {
-              '--sx': ember.tx,
-              '--sy': ember.ty,
-              '--srot': ember.rot,
-              '--sdelay': ember.delay,
-              '--scolor': ember.color,
-            } as React.CSSProperties
+  useEffect(() => {
+    const syncSize = () => {
+      const canvas = canvasRef.current;
+      const track = trackRef.current;
+      if (!canvas || !track) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, track.clientWidth);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(CANVAS_HEIGHT * dpr);
+    };
+
+    syncSize();
+    window.addEventListener('resize', syncSize, { passive: true });
+    return () => {
+      window.removeEventListener('resize', syncSize);
+      if (rafRef.current) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+    };
+  }, [trackRef]);
+
+  useEffect(() => {
+    if (!sparkEvent || reducedMotion) return;
+    const canvas = canvasRef.current;
+    const track = trackRef.current;
+    if (!canvas || !track) return;
+
+    const width = Math.max(1, track.clientWidth);
+    const oy = CANVAS_RAIL_Y;
+    const hues: ArcBolt['hue'][] = ['electric', 'hot', 'amber', 'electric', 'hot'];
+
+    for (const ratio of sparkEvent.ratios) {
+      const ox = ratio * width;
+
+      // 1. Core Plasma Flash
+      flashesRef.current.push({
+        x: ox,
+        y: oy,
+        age: 0,
+        life: 0.16,
+        maxRadius: 15,
+      });
+
+      // 2. Irregular, uneven branched electric arcs radiating asymmetrically
+      const arcCount = 4 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < arcCount; i++) {
+        const sectorAngles = [-2.55, -0.58, 0.45, 2.65, 1.55];
+        const angle =
+          sectorAngles[i % sectorAngles.length] + (Math.random() - 0.5) * 0.55;
+        const length = 16 + Math.random() * 26;
+        const { main, branches } = buildUnevenJaggedPath(ox, oy, angle, length);
+
+        arcsRef.current.push({
+          points: main,
+          branches,
+          age: 0,
+          life: 0.16 + Math.random() * 0.12,
+          width: 1.15 + Math.random() * 0.85,
+          hue: hues[i % hues.length],
+          originX: ox,
+          originY: oy,
+          angle,
+          length,
+          restruck: false,
+        });
+      }
+
+      // 3. Real Ballistic Sparks: shoot UP to both left & right, arc over, fall under gravity & fade
+      const sparkCount = 22;
+      for (let i = 0; i < sparkCount; i++) {
+        const side = i % 2 === 0 ? -1 : 1;
+        const vx = side * (32 + Math.random() * 145);
+        const vy = -(48 + Math.random() * 138);
+        const life = 0.36 + Math.random() * 0.42;
+
+        sparksRef.current.push({
+          x: ox + (Math.random() - 0.5) * 4,
+          y: oy + (Math.random() - 0.5) * 2,
+          px: ox,
+          py: oy,
+          vx,
+          vy,
+          gravity: 440 + Math.random() * 180,
+          drag: 0.962 + Math.random() * 0.022,
+          age: 0,
+          life,
+          size: 1.1 + Math.random() * 1.4,
+          palette: Math.random() < 0.62 ? 'gold' : 'cyan',
+          flickerPhase: Math.random() * Math.PI * 2,
+        });
+      }
+    }
+
+    const drawPolyline = (
+      ctx: CanvasRenderingContext2D,
+      pts: Point[],
+      strokeStyle: string,
+      lineWidth: number,
+      glowColor: string,
+      glowBlur: number
+    ) => {
+      if (pts.length < 2) return;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let j = 1; j < pts.length; j++) {
+        ctx.lineTo(pts[j].x, pts[j].y);
+      }
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'miter';
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = glowBlur;
+      ctx.stroke();
+    };
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.034, Math.max(0.008, (now - lastTimeRef.current) / 1000));
+      lastTimeRef.current = now;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        rafRef.current = 0;
+        return;
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, canvas.width / dpr, CANVAS_HEIGHT);
+
+      const isLight = themeRef.current === 'light';
+
+      // --- Draw Core Plasma Flashes ---
+      for (let i = flashesRef.current.length - 1; i >= 0; i--) {
+        const f = flashesRef.current[i];
+        f.age += dt;
+        if (f.age >= f.life) {
+          flashesRef.current.splice(i, 1);
+          continue;
+        }
+        const t = f.age / f.life;
+        // Rapid mechanical double-flicker flash
+        const flicker = t < 0.35 ? 1 : t < 0.52 ? 0.35 : 1 - (t - 0.52) / 0.48;
+        const r = f.maxRadius * (0.45 + Math.sin(t * Math.PI) * 0.75);
+
+        const grad = ctx.createRadialGradient(f.x, f.y, 0.5, f.x, f.y, r);
+        grad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * flicker})`);
+        grad.addColorStop(
+          0.38,
+          isLight
+            ? `rgba(2, 132, 199, ${0.85 * flicker})`
+            : `rgba(56, 189, 248, ${0.9 * flicker})`
+        );
+        grad.addColorStop(
+          0.7,
+          `rgba(251, 191, 36, ${0.42 * flicker})`
+        );
+        grad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+
+        ctx.save();
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // --- Draw Uneven Branched Electric Arcs ---
+      for (let i = arcsRef.current.length - 1; i >= 0; i--) {
+        const arc = arcsRef.current[i];
+        arc.age += dt;
+        if (arc.age >= arc.life) {
+          arcsRef.current.splice(i, 1);
+          continue;
+        }
+        const t = arc.age / arc.life;
+
+        // Mid-flight irregular electrical restrike (re-jags the bolt once!)
+        if (!arc.restruck && t > 0.42) {
+          arc.restruck = true;
+          const rebuilt = buildUnevenJaggedPath(
+            arc.originX,
+            arc.originY,
+            arc.angle + (Math.random() - 0.5) * 0.28,
+            arc.length * (0.75 + Math.random() * 0.35)
+          );
+          arc.points = rebuilt.main;
+          arc.branches = rebuilt.branches;
+        }
+
+        // High-frequency arc crackle alpha
+        const strobe = Math.random() < 0.18 ? 0.35 : 1;
+        const alpha = Math.max(0, (1 - t * t) * strobe);
+
+        const outerColor =
+          arc.hue === 'amber'
+            ? isLight
+              ? `rgba(217, 119, 6, ${alpha})`
+              : `rgba(253, 224, 71, ${alpha})`
+            : arc.hue === 'hot'
+            ? isLight
+              ? `rgba(37, 99, 235, ${alpha})`
+              : `rgba(125, 211, 252, ${alpha})`
+            : isLight
+            ? `rgba(2, 132, 199, ${alpha})`
+            : `rgba(34, 211, 238, ${alpha})`;
+
+        const coreColor = isLight
+          ? `rgba(255, 255, 255, ${alpha * 0.9})`
+          : `rgba(255, 255, 255, ${alpha})`;
+
+        ctx.save();
+        // Outer electric aura stroke
+        drawPolyline(ctx, arc.points, outerColor, arc.width + 0.9, outerColor, 8);
+        // Razor-thin hot white core
+        drawPolyline(
+          ctx,
+          arc.points,
+          coreColor,
+          Math.max(0.65, arc.width * 0.48),
+          outerColor,
+          2
+        );
+        // Thinner irregular branches
+        for (const branch of arc.branches) {
+          drawPolyline(
+            ctx,
+            branch,
+            outerColor,
+            Math.max(0.65, arc.width * 0.58),
+            outerColor,
+            5
+          );
+        }
+        ctx.restore();
+      }
+
+      // --- Update & Draw Parabolic Gravity Sparks ---
+      ctx.save();
+      for (let i = sparksRef.current.length - 1; i >= 0; i--) {
+        const s = sparksRef.current[i];
+        s.age += dt;
+        if (s.age >= s.life) {
+          sparksRef.current.splice(i, 1);
+          continue;
+        }
+
+        s.px = s.x;
+        s.py = s.y;
+
+        // Air resistance + downward gravitational acceleration
+        const dragStep = Math.pow(s.drag, dt * 60);
+        s.vx *= dragStep;
+        s.vy = s.vy * dragStep + s.gravity * dt;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+
+        const t = s.age / s.life;
+        // Fade out smoothly as the spark falls & cools
+        const flicker = 0.78 + 0.22 * Math.sin(s.age * 52 + s.flickerPhase);
+        const alpha = Math.max(0, Math.pow(1 - t, 1.45) * flicker);
+
+        // Temperature color cooling curve (white-hot -> bright amber/cyan -> deep ember)
+        let color: string;
+        let glow: string;
+        if (s.palette === 'gold') {
+          if (t < 0.22) {
+            color = isLight
+              ? `rgba(245, 158, 11, ${alpha})`
+              : `rgba(255, 253, 235, ${alpha})`;
+            glow = 'rgba(251, 191, 36, 0.9)';
+          } else if (t < 0.6) {
+            color = isLight
+              ? `rgba(234, 88, 12, ${alpha})`
+              : `rgba(253, 224, 71, ${alpha})`;
+            glow = 'rgba(245, 158, 11, 0.85)';
+          } else {
+            color = `rgba(234, 88, 12, ${alpha})`;
+            glow = 'rgba(234, 88, 12, 0.5)';
           }
-        />
-      ))}
-    </span>
+        } else {
+          if (t < 0.25) {
+            color = isLight
+              ? `rgba(2, 132, 199, ${alpha})`
+              : `rgba(240, 249, 255, ${alpha})`;
+            glow = 'rgba(56, 189, 248, 0.9)';
+          } else {
+            color = isLight
+              ? `rgba(3, 105, 161, ${alpha})`
+              : `rgba(34, 211, 238, ${alpha})`;
+            glow = 'rgba(34, 211, 238, 0.75)';
+          }
+        }
+
+        // Extend velocity trail slightly for natural motion-blur streak
+        const tailX = s.x - s.vx * 0.026;
+        const tailY = s.y - s.vy * 0.026;
+
+        ctx.beginPath();
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(s.x, s.y);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(0.7, s.size * (1 - t * 0.55));
+        ctx.lineCap = 'round';
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = isLight ? 4 : 7;
+        ctx.stroke();
+
+        // Tiny glowing hot tip dot while spark is still young
+        if (t < 0.55) {
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, Math.max(0.6, s.size * 0.52 * (1 - t)), 0, Math.PI * 2);
+          ctx.fillStyle = isLight ? color : `rgba(255, 255, 255, ${alpha})`;
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      if (
+        flashesRef.current.length > 0 ||
+        arcsRef.current.length > 0 ||
+        sparksRef.current.length > 0
+      ) {
+        rafRef.current = window.requestAnimationFrame(tick);
+      } else {
+        ctx.clearRect(0, 0, canvas.width / dpr, CANVAS_HEIGHT);
+        rafRef.current = 0;
+      }
+    };
+
+    if (!rafRef.current) {
+      lastTimeRef.current = performance.now();
+      rafRef.current = window.requestAnimationFrame(tick);
+    }
+  }, [sparkEvent, reducedMotion, trackRef]);
+
+  if (reducedMotion) return null;
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="rail-electric-canvas"
+      aria-hidden="true"
+    />
   );
 }
 
@@ -305,7 +706,8 @@ export function HeaderProgressRail({
   trackRef,
   milestones,
   hitIds,
-  sparkTicks,
+  sparkEvent,
+  theme,
   reducedMotion,
   locale,
   onJumpSection,
@@ -316,11 +718,12 @@ export function HeaderProgressRail({
   trackRef: React.RefObject<HTMLDivElement | null>;
   milestones: Milestone[];
   hitIds: Record<SectionId, boolean>;
-  sparkTicks: Record<SectionId, number>;
+  sparkEvent: { ratios: number[]; nonce: number } | null;
+  theme: 'dark' | 'light';
   reducedMotion: boolean;
   locale: Locale;
   onJumpSection: (id: SectionId) => void;
-  onTriggerSpark: (id: SectionId) => void;
+  onTriggerSpark: (ratio: number) => void;
 }) {
   const labels: Record<SectionId, string> = {
     top: locale === 'vi' ? 'Đầu trang' : 'Top',
@@ -339,9 +742,15 @@ export function HeaderProgressRail({
       <div ref={fillRef} className="scroll-rail__fill" />
       <div ref={cometRef} className="scroll-rail__comet" aria-hidden="true" />
 
+      <RailElectricCanvas
+        trackRef={trackRef}
+        sparkEvent={sparkEvent}
+        theme={theme}
+        reducedMotion={reducedMotion}
+      />
+
       {milestones.slice(1).map((m) => {
         const isPassed = Boolean(hitIds[m.id]);
-        const sparkKey = sparkTicks[m.id] ?? 0;
         return (
           <button
             key={m.id}
@@ -349,16 +758,12 @@ export function HeaderProgressRail({
             className={`scroll-rail__tick${isPassed ? ' is-passed' : ''}`}
             style={{ left: `${m.ratio * 100}%` }}
             onClick={() => {
-              if (!reducedMotion) onTriggerSpark(m.id);
+              if (!reducedMotion) onTriggerSpark(m.ratio);
               onJumpSection(m.id);
             }}
             title={labels[m.id]}
             aria-label={labels[m.id]}
-          >
-            {sparkKey > 0 && !reducedMotion && (
-              <ElectricSparkBurst sparkKey={sparkKey} />
-            )}
-          </button>
+          />
         );
       })}
     </div>
