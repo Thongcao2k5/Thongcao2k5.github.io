@@ -8,6 +8,7 @@ import {
   siFigma,
   siFirebase,
   siFlutter,
+  siFlydotio,
   siGithub,
   siJira,
   siNodedotjs,
@@ -140,7 +141,7 @@ const TECH_NODES: TechNode[] = [
     renderIcon: (c, s) => <BrandSvg icon={siTailwindcss} color={c} size={s} />,
   },
 
-  // Outer Ring — 14 Cloud, BaaS, Database, API & Workflow Tools
+  // Outer Ring — 15 Cloud, BaaS, Database, API & Workflow Tools
   {
     id: 'vite',
     name: 'Vite',
@@ -247,6 +248,15 @@ const TECH_NODES: TechNode[] = [
     lightColor: '#0B1220',
     ring: 'outer',
     renderIcon: (c, s) => <BrandSvg icon={siRender} color={c} size={s} />,
+  },
+  {
+    id: 'flyio',
+    name: 'Fly.io',
+    category: { vi: 'Edge Container & App Cloud', en: 'Edge Container & App Cloud' },
+    darkColor: '#A78BFA',
+    lightColor: '#7C3AED',
+    ring: 'outer',
+    renderIcon: (c, s) => <BrandSvg icon={siFlydotio} color={c} size={s} />,
   },
   {
     id: 'figma',
