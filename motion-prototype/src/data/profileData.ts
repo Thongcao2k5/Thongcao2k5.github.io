@@ -332,8 +332,8 @@ export const FEATURED_PROJECTS: ProjectItem[] = [
       en: 'Backend & System',
     },
     year: '2026',
-    previewImage: './projects/motoshop-preview.png',
-    extraImages: ['./projects/motoshop-admin.png'],
+    previewImage: './projects/motoshop-preview.jpg',
+    extraImages: ['./projects/motoshop-admin.jpg'],
     summary: {
       vi: 'Nền tảng thương mại điện tử phụ tùng và đặt lịch sửa chữa xe máy xây dựng trên ASP.NET Core 9.0 MVC với mô hình Repository + UnitOfWork.',
       en: 'Motorcycle parts e-commerce & service booking platform built on ASP.NET Core 9.0 MVC with Repository + UnitOfWork architecture.',
